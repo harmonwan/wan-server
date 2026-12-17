@@ -7,6 +7,7 @@ sing-box 配置处理器
   - 顶层 certificate 清理（无 TLS 入站时冗余）
   - geoip-cn 规则集清理（final=direct 下冗余）
   - geosite-cn 规则集 URL 替换为自维护地址
+  - Global 代理规则集 + Direct 直连规则集（A 级实测可直连域名，优先级最高）
   - 路由规则添加与 sniff 前置
   - DNS server detour 修复
   - 综合处理入口
@@ -18,8 +19,7 @@ from typing import Dict, List, Optional
 from .constants import (
     MAX_WORKERS,
     SPECIAL_DOMAIN_SUFFIXES, SPECIAL_EXACT_DOMAINS,
-    FORCE_DIRECT_DOMAINS,
-    GEOSITE_CN_RULESET_URL,
+    GEOSITE_CN_RULESET_URL, DIRECT_RULESET_URL,
 )
 from .dns_resolver import resolve
 from .geo_locator import get_ip_country, infer_from_server
@@ -302,8 +302,10 @@ def move_sniff_rules_to_front(config: dict) -> dict:
 
 def add_route_rules(config: dict, ruleset_url: str) -> dict:
     """
-    添加自定义路由规则（Global 规则集 + 特殊域名）
+    添加自定义路由规则（Direct 直连规则集 + Global 代理规则集 + 特殊域名）
 
+    - Direct：A 级实测可直连域名，命中后强制 direct，优先级最高
+    - Global：需走代理的域名，指向第一个 selector 出口
     geoip-cn / geosite-cn 规则集由订阅源自带，不在此定义
     """
     route = config.get('route', {})
@@ -320,13 +322,18 @@ def add_route_rules(config: dict, ruleset_url: str) -> dict:
     if not proxy_outbound_tag:
         return config
 
-    # rule_set
+    # rule_set：Global（代理） + Direct（A 级实测可直连域名，强制直连）
     route.setdefault('rule_set', [])
     existing_tags = {rs.get("tag") for rs in route['rule_set']}
     if "Global" not in existing_tags:
         route['rule_set'].append({
             "type": "remote", "tag": "Global", "format": "source",
             "url": ruleset_url,
+        })
+    if "Direct" not in existing_tags:
+        route['rule_set'].append({
+            "type": "remote", "tag": "Direct", "format": "source",
+            "url": DIRECT_RULESET_URL,
         })
 
     # route.rules
@@ -335,8 +342,17 @@ def add_route_rules(config: dict, ruleset_url: str) -> dict:
         isinstance(r, dict) and r.get('rule_set') == 'Global'
         for r in route['rules']
     )
+    has_direct_rule = any(
+        isinstance(r, dict) and r.get('rule_set') == 'Direct'
+        and r.get('outbound') == 'direct'
+        for r in route['rules']
+    )
 
     rules_to_add = []
+    # 直连规则优先级最高：必须排在 Global 代理规则之前，
+    # 否则 Global_All.json 命中的域名会先被甩到代理出口。
+    if not has_direct_rule:
+        rules_to_add.append({"rule_set": "Direct", "outbound": "direct"})
     if not has_global_rule:
         rules_to_add.append({"rule_set": "Global", "outbound": proxy_outbound_tag})
 
@@ -368,28 +384,6 @@ def add_route_rules(config: dict, ruleset_url: str) -> dict:
             "domain": new_special_exact,
             "outbound": proxy_outbound_tag,
         })
-
-    # 强制直连域名（如 bing.com）：必须插到最前，优先级高于 Global 规则集。
-    # Global_All.json 内含 bing.com/.bing.com 会命中代理出口导致国内搜索失败，
-    # 这里以 domain 精确 + domain_suffix 子域两条规则强制回落到 direct。
-    # 带去重：若已有指向 direct 的同域规则则不再重复插入。
-    direct_existing = set()
-    for r in route['rules'] + rules_to_add:
-        if not isinstance(r, dict) or r.get('outbound') != 'direct':
-            continue
-        for d in (r.get('domain') or []) + (r.get('domain_suffix') or []):
-            if isinstance(d, str):
-                direct_existing.add(d.lstrip('.'))
-    force_exact = [d for d in FORCE_DIRECT_DOMAINS if d not in direct_existing]
-    force_suffix = [f".{d}" for d in FORCE_DIRECT_DOMAINS
-                    if d not in direct_existing]
-    force_rules = []
-    if force_exact:
-        force_rules.append({"domain": force_exact, "outbound": "direct"})
-    if force_suffix:
-        force_rules.append({"domain_suffix": force_suffix, "outbound": "direct"})
-    if force_rules:
-        rules_to_add = force_rules + rules_to_add
 
     if rules_to_add:
         route['rules'] = rules_to_add + route['rules']
@@ -548,7 +542,7 @@ def process(config: dict, ruleset_url: str,
       4. 移除顶层 certificate（无 TLS 入站时用不到）
       5. 删除 geoip-cn 规则集及引用（final=direct 下冗余）
       6. 替换 geosite-cn 规则集 URL 为自维护地址
-      7. 添加自定义路由规则（含强制直连域名，置于最前）
+      7. 添加自定义路由规则（Direct 直连规则集置最前 + Global 代理 + 特殊域名）
       8. 修复路由规则的 outbound 引用
       9. 修复 DNS server 的 detour
       10. 修复 rule_set 的 download_detour

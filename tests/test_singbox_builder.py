@@ -15,7 +15,7 @@ from server.utils.singbox_builder import (
     remove_geoip_cn,
     replace_geosite_cn_url,
 )
-from server.utils.constants import GEOSITE_CN_RULESET_URL
+from server.utils.constants import GEOSITE_CN_RULESET_URL, DIRECT_RULESET_URL
 
 RULESET_URL = "https://example.com/Global_All.json"
 
@@ -204,9 +204,20 @@ class SingboxBuilderTest(unittest.TestCase):
         self.assertEqual(result['route']['final'], 'direct')
         self.assertTrue(any(r.get('rule_set') == 'Global'
                             for r in result['route']['rules']))
-        self.assertTrue(any(r.get('domain') == ['bing.com']
-                            and r.get('outbound') == 'direct'
-                            for r in result['route']['rules']))
+        # Direct 直连规则集：作为远程 source rule_set 加载，规则指向 direct
+        rs_direct = next((rs for rs in result['route']['rule_set']
+                          if rs.get('tag') == 'Direct'), None)
+        self.assertIsNotNone(rs_direct)
+        self.assertEqual(rs_direct['url'], DIRECT_RULESET_URL)
+        self.assertEqual(rs_direct['format'], 'source')
+        direct_rule_idx = next((i for i, r in enumerate(result['route']['rules'])
+                                if r.get('rule_set') == 'Direct'
+                                and r.get('outbound') == 'direct'), None)
+        self.assertIsNotNone(direct_rule_idx)
+        global_rule_idx = next(i for i, r in enumerate(result['route']['rules'])
+                               if r.get('rule_set') == 'Global')
+        # Direct 必须排在 Global 之前（优先级更高）
+        self.assertLess(direct_rule_idx, global_rule_idx)
         self.assertTrue(any(r.get('action') == 'hijack-dns'
                             for r in result['route']['rules']))
 

@@ -50,6 +50,14 @@ GEOSITE_CN_RULESET_URL = (
     'singbox-rules/output/geosite-cn.srs'
 )
 
+# A 级核心主站直连规则集（本地实测可直连的域名，由 singbox-rules 维护）
+# 与 Global 同为 source 格式，作为远程 rule_set 加载，命中后强制 outbound=direct，
+# 优先级高于 Global 代理规则集。
+DIRECT_RULESET_URL = (
+    'https://cdn.jsdelivr.net/gh/harmonwan/wan-server@main/'
+    'singbox-rules/output/Direct_All.json'
+)
+
 
 # ============================================================
 # 特殊域名（sing-box 规则使用）
@@ -66,16 +74,6 @@ SPECIAL_EXACT_DOMAINS = [
     "la.btc620.com", "poweredby.jads.co", "s1.kwai.net",
     "vthumb.killcovid2021.com",
 ]
-
-# ============================================================
-# 强制直连域名（优先级最高，插到所有 route 规则之前）
-# 用于本地可直连、走代理反而访问失败的域名。
-# 会生成 domain 精确 + domain_suffix 子域两条规则，覆盖主域与所有子域。
-# ============================================================
-FORCE_DIRECT_DOMAINS = [
-    "bing.com",
-]
-
 
 # ============================================================
 # 国家代码映射（节点命名推断）
