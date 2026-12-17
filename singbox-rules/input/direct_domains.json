@@ -1,0 +1,781 @@
+{
+  "_comment": "Tranco A 级核心主站中经本地直连实测可访问的域名（194 个）。由 scripts/build_rules.py 生成 output/Direct_All.json 直连规则集。检测逻辑见 sing-box 直连探测报告。",
+  "domains": [
+    {
+      "domain": "cloudflare.com",
+      "tranco_rank": 2
+    },
+    {
+      "domain": "microsoft.com",
+      "tranco_rank": 10
+    },
+    {
+      "domain": "apple.com",
+      "tranco_rank": 11
+    },
+    {
+      "domain": "linkedin.com",
+      "tranco_rank": 17
+    },
+    {
+      "domain": "azure.com",
+      "tranco_rank": 18
+    },
+    {
+      "domain": "mail.ru",
+      "tranco_rank": 25
+    },
+    {
+      "domain": "amazon.com",
+      "tranco_rank": 28
+    },
+    {
+      "domain": "github.com",
+      "tranco_rank": 30
+    },
+    {
+      "domain": "office.com",
+      "tranco_rank": 33
+    },
+    {
+      "domain": "dzen.ru",
+      "tranco_rank": 34
+    },
+    {
+      "domain": "live.com",
+      "tranco_rank": 39
+    },
+    {
+      "domain": "bing.com",
+      "tranco_rank": 48
+    },
+    {
+      "domain": "zoom.us",
+      "tranco_rank": 58
+    },
+    {
+      "domain": "icloud.com",
+      "tranco_rank": 60
+    },
+    {
+      "domain": "adobe.com",
+      "tranco_rank": 63
+    },
+    {
+      "domain": "yahoo.com",
+      "tranco_rank": 68
+    },
+    {
+      "domain": "skype.com",
+      "tranco_rank": 76
+    },
+    {
+      "domain": "opera.com",
+      "tranco_rank": 78
+    },
+    {
+      "domain": "roblox.com",
+      "tranco_rank": 82
+    },
+    {
+      "domain": "epicgames.com",
+      "tranco_rank": 94
+    },
+    {
+      "domain": "mozilla.org",
+      "tranco_rank": 97
+    },
+    {
+      "domain": "yandex.ru",
+      "tranco_rank": 105
+    },
+    {
+      "domain": "msn.com",
+      "tranco_rank": 111
+    },
+    {
+      "domain": "ui.com",
+      "tranco_rank": 112
+    },
+    {
+      "domain": "webex.com",
+      "tranco_rank": 121
+    },
+    {
+      "domain": "openai.com",
+      "tranco_rank": 123
+    },
+    {
+      "domain": "samsung.com",
+      "tranco_rank": 124
+    },
+    {
+      "domain": "github.io",
+      "tranco_rank": 128
+    },
+    {
+      "domain": "apache.org",
+      "tranco_rank": 139
+    },
+    {
+      "domain": "outlook.com",
+      "tranco_rank": 142
+    },
+    {
+      "domain": "shopify.com",
+      "tranco_rank": 144
+    },
+    {
+      "domain": "office365.com",
+      "tranco_rank": 146
+    },
+    {
+      "domain": "windows.com",
+      "tranco_rank": 150
+    },
+    {
+      "domain": "cnn.com",
+      "tranco_rank": 157
+    },
+    {
+      "domain": "vk.com",
+      "tranco_rank": 164
+    },
+    {
+      "domain": "ubuntu.com",
+      "tranco_rank": 165
+    },
+    {
+      "domain": "creativecommons.org",
+      "tranco_rank": 168
+    },
+    {
+      "domain": "paypal.com",
+      "tranco_rank": 178
+    },
+    {
+      "domain": "ebay.com",
+      "tranco_rank": 206
+    },
+    {
+      "domain": "kaspersky.com",
+      "tranco_rank": 209
+    },
+    {
+      "domain": "roku.com",
+      "tranco_rank": 216
+    },
+    {
+      "domain": "vk.ru",
+      "tranco_rank": 217
+    },
+    {
+      "domain": "nist.gov",
+      "tranco_rank": 226
+    },
+    {
+      "domain": "oracle.com",
+      "tranco_rank": 227
+    },
+    {
+      "domain": "weather.com",
+      "tranco_rank": 229
+    },
+    {
+      "domain": "stripe.com",
+      "tranco_rank": 231
+    },
+    {
+      "domain": "mit.edu",
+      "tranco_rank": 232
+    },
+    {
+      "domain": "cisco.com",
+      "tranco_rank": 235
+    },
+    {
+      "domain": "mobile.de",
+      "tranco_rank": 246
+    },
+    {
+      "domain": "sourceforge.net",
+      "tranco_rank": 253
+    },
+    {
+      "domain": "who.int",
+      "tranco_rank": 263
+    },
+    {
+      "domain": "canva.com",
+      "tranco_rank": 265
+    },
+    {
+      "domain": "brave.com",
+      "tranco_rank": 270
+    },
+    {
+      "domain": "anthropic.com",
+      "tranco_rank": 273
+    },
+    {
+      "domain": "imdb.com",
+      "tranco_rank": 275
+    },
+    {
+      "domain": "salesforce.com",
+      "tranco_rank": 285
+    },
+    {
+      "domain": "ibm.com",
+      "tranco_rank": 286
+    },
+    {
+      "domain": "slack.com",
+      "tranco_rank": 290
+    },
+    {
+      "domain": "hp.com",
+      "tranco_rank": 292
+    },
+    {
+      "domain": "ozon.ru",
+      "tranco_rank": 294
+    },
+    {
+      "domain": "avast.com",
+      "tranco_rank": 296
+    },
+    {
+      "domain": "steampowered.com",
+      "tranco_rank": 297
+    },
+    {
+      "domain": "booking.com",
+      "tranco_rank": 304
+    },
+    {
+      "domain": "grammarly.com",
+      "tranco_rank": 313
+    },
+    {
+      "domain": "debian.org",
+      "tranco_rank": 327
+    },
+    {
+      "domain": "amazon.co.uk",
+      "tranco_rank": 333
+    },
+    {
+      "domain": "espn.com",
+      "tranco_rank": 339
+    },
+    {
+      "domain": "autodesk.com",
+      "tranco_rank": 343
+    },
+    {
+      "domain": "nvidia.com",
+      "tranco_rank": 349
+    },
+    {
+      "domain": "gnu.org",
+      "tranco_rank": 356
+    },
+    {
+      "domain": "ea.com",
+      "tranco_rank": 361
+    },
+    {
+      "domain": "naver.com",
+      "tranco_rank": 362
+    },
+    {
+      "domain": "dell.com",
+      "tranco_rank": 368
+    },
+    {
+      "domain": "un.org",
+      "tranco_rank": 369
+    },
+    {
+      "domain": "teamviewer.com",
+      "tranco_rank": 372
+    },
+    {
+      "domain": "claude.ai",
+      "tranco_rank": 384
+    },
+    {
+      "domain": "globo.com",
+      "tranco_rank": 391
+    },
+    {
+      "domain": "amazon.de",
+      "tranco_rank": 392
+    },
+    {
+      "domain": "yandex.com",
+      "tranco_rank": 399
+    },
+    {
+      "domain": "arxiv.org",
+      "tranco_rank": 426
+    },
+    {
+      "domain": "unsplash.com",
+      "tranco_rank": 427
+    },
+    {
+      "domain": "telekom.de",
+      "tranco_rank": 437
+    },
+    {
+      "domain": "temu.com",
+      "tranco_rank": 442
+    },
+    {
+      "domain": "duolingo.com",
+      "tranco_rank": 452
+    },
+    {
+      "domain": "mcafee.com",
+      "tranco_rank": 456
+    },
+    {
+      "domain": "intel.com",
+      "tranco_rank": 461
+    },
+    {
+      "domain": "drom.ru",
+      "tranco_rank": 467
+    },
+    {
+      "domain": "yahoo.co.jp",
+      "tranco_rank": 470
+    },
+    {
+      "domain": "trendmicro.com",
+      "tranco_rank": 472
+    },
+    {
+      "domain": "aol.com",
+      "tranco_rank": 484
+    },
+    {
+      "domain": "selectel.ru",
+      "tranco_rank": 487
+    },
+    {
+      "domain": "walmart.com",
+      "tranco_rank": 490
+    },
+    {
+      "domain": "oraclecloud.com",
+      "tranco_rank": 501
+    },
+    {
+      "domain": "npr.org",
+      "tranco_rank": 508
+    },
+    {
+      "domain": "foxnews.com",
+      "tranco_rank": 509
+    },
+    {
+      "domain": "atlassian.net",
+      "tranco_rank": 511
+    },
+    {
+      "domain": "addtoany.com",
+      "tranco_rank": 526
+    },
+    {
+      "domain": "playstation.com",
+      "tranco_rank": 531
+    },
+    {
+      "domain": "amazon.co.za",
+      "tranco_rank": 536
+    },
+    {
+      "domain": "firefox.com",
+      "tranco_rank": 541
+    },
+    {
+      "domain": "mysql.com",
+      "tranco_rank": 543
+    },
+    {
+      "domain": "supercell.com",
+      "tranco_rank": 545
+    },
+    {
+      "domain": "visualstudio.com",
+      "tranco_rank": 548
+    },
+    {
+      "domain": "mozilla.com",
+      "tranco_rank": 549
+    },
+    {
+      "domain": "eset.com",
+      "tranco_rank": 555
+    },
+    {
+      "domain": "atlassian.com",
+      "tranco_rank": 559
+    },
+    {
+      "domain": "fast.com",
+      "tranco_rank": 568
+    },
+    {
+      "domain": "shopee.com.br",
+      "tranco_rank": 573
+    },
+    {
+      "domain": "dailymail.com",
+      "tranco_rank": 578
+    },
+    {
+      "domain": "wired.com",
+      "tranco_rank": 579
+    },
+    {
+      "domain": "stackoverflow.com",
+      "tranco_rank": 584
+    },
+    {
+      "domain": "jquery.com",
+      "tranco_rank": 588
+    },
+    {
+      "domain": "behance.net",
+      "tranco_rank": 598
+    },
+    {
+      "domain": "cbsnews.com",
+      "tranco_rank": 608
+    },
+    {
+      "domain": "techcrunch.com",
+      "tranco_rank": 613
+    },
+    {
+      "domain": "wix.com",
+      "tranco_rank": 620
+    },
+    {
+      "domain": "target.com",
+      "tranco_rank": 627
+    },
+    {
+      "domain": "amazon.fr",
+      "tranco_rank": 634
+    },
+    {
+      "domain": "digitalocean.com",
+      "tranco_rank": 638
+    },
+    {
+      "domain": "avito.ru",
+      "tranco_rank": 639
+    },
+    {
+      "domain": "box.com",
+      "tranco_rank": 643
+    },
+    {
+      "domain": "amazon.ca",
+      "tranco_rank": 644
+    },
+    {
+      "domain": "telegraph.co.uk",
+      "tranco_rank": 648
+    },
+    {
+      "domain": "ikea.com",
+      "tranco_rank": 649
+    },
+    {
+      "domain": "accuweather.com",
+      "tranco_rank": 652
+    },
+    {
+      "domain": "nike.com",
+      "tranco_rank": 667
+    },
+    {
+      "domain": "berkeley.edu",
+      "tranco_rank": 669
+    },
+    {
+      "domain": "verisign.com",
+      "tranco_rank": 673
+    },
+    {
+      "domain": "usatoday.com",
+      "tranco_rank": 675
+    },
+    {
+      "domain": "apnews.com",
+      "tranco_rank": 682
+    },
+    {
+      "domain": "cambridge.org",
+      "tranco_rank": 688
+    },
+    {
+      "domain": "primevideo.com",
+      "tranco_rank": 689
+    },
+    {
+      "domain": "uber.com",
+      "tranco_rank": 690
+    },
+    {
+      "domain": "jotform.com",
+      "tranco_rank": 691
+    },
+    {
+      "domain": "netflix.net",
+      "tranco_rank": 692
+    },
+    {
+      "domain": "amazon.in",
+      "tranco_rank": 701
+    },
+    {
+      "domain": "kick.com",
+      "tranco_rank": 704
+    },
+    {
+      "domain": "deepl.com",
+      "tranco_rank": 708
+    },
+    {
+      "domain": "surveymonkey.com",
+      "tranco_rank": 720
+    },
+    {
+      "domain": "asus.com",
+      "tranco_rank": 723
+    },
+    {
+      "domain": "amazon.es",
+      "tranco_rank": 726
+    },
+    {
+      "domain": "zoho.com",
+      "tranco_rank": 728
+    },
+    {
+      "domain": "amazon.it",
+      "tranco_rank": 737
+    },
+    {
+      "domain": "auth0.com",
+      "tranco_rank": 738
+    },
+    {
+      "domain": "wildberries.ru",
+      "tranco_rank": 739
+    },
+    {
+      "domain": "anydesk.com",
+      "tranco_rank": 742
+    },
+    {
+      "domain": "chess.com",
+      "tranco_rank": 746
+    },
+    {
+      "domain": "craigslist.org",
+      "tranco_rank": 747
+    },
+    {
+      "domain": "shopee.co.id",
+      "tranco_rank": 754
+    },
+    {
+      "domain": "ivi.ru",
+      "tranco_rank": 757
+    },
+    {
+      "domain": "airbnb.com",
+      "tranco_rank": 759
+    },
+    {
+      "domain": "netlify.app",
+      "tranco_rank": 760
+    },
+    {
+      "domain": "mediafire.com",
+      "tranco_rank": 766
+    },
+    {
+      "domain": "2gis.com",
+      "tranco_rank": 785
+    },
+    {
+      "domain": "cnet.com",
+      "tranco_rank": 800
+    },
+    {
+      "domain": "mailchimp.com",
+      "tranco_rank": 804
+    },
+    {
+      "domain": "arcgis.com",
+      "tranco_rank": 816
+    },
+    {
+      "domain": "rakuten.com",
+      "tranco_rank": 821
+    },
+    {
+      "domain": "disneyplus.com",
+      "tranco_rank": 832
+    },
+    {
+      "domain": "stackexchange.com",
+      "tranco_rank": 864
+    },
+    {
+      "domain": "theverge.com",
+      "tranco_rank": 867
+    },
+    {
+      "domain": "figma.com",
+      "tranco_rank": 878
+    },
+    {
+      "domain": "rustore.ru",
+      "tranco_rank": 879
+    },
+    {
+      "domain": "ebay.de",
+      "tranco_rank": 882
+    },
+    {
+      "domain": "ebay.co.uk",
+      "tranco_rank": 893
+    },
+    {
+      "domain": "amazon.com.br",
+      "tranco_rank": 894
+    },
+    {
+      "domain": "ted.com",
+      "tranco_rank": 897
+    },
+    {
+      "domain": "jetbrains.com",
+      "tranco_rank": 919
+    },
+    {
+      "domain": "paramountplus.com",
+      "tranco_rank": 920
+    },
+    {
+      "domain": "nintendo.com",
+      "tranco_rank": 923
+    },
+    {
+      "domain": "nexusmods.com",
+      "tranco_rank": 929
+    },
+    {
+      "domain": "otto.de",
+      "tranco_rank": 930
+    },
+    {
+      "domain": "princeton.edu",
+      "tranco_rank": 935
+    },
+    {
+      "domain": "coupang.com",
+      "tranco_rank": 943
+    },
+    {
+      "domain": "blizzard.com",
+      "tranco_rank": 956
+    },
+    {
+      "domain": "curseforge.com",
+      "tranco_rank": 969
+    },
+    {
+      "domain": "mayoclinic.org",
+      "tranco_rank": 974
+    },
+    {
+      "domain": "amazon.com.au",
+      "tranco_rank": 977
+    },
+    {
+      "domain": "myspace.com",
+      "tranco_rank": 980
+    },
+    {
+      "domain": "hm.com",
+      "tranco_rank": 981
+    },
+    {
+      "domain": "zoom.com",
+      "tranco_rank": 982
+    },
+    {
+      "domain": "yandex.com.tr",
+      "tranco_rank": 983
+    },
+    {
+      "domain": "max.ru",
+      "tranco_rank": 996
+    },
+    {
+      "domain": "att.com",
+      "tranco_rank": 1022
+    },
+    {
+      "domain": "lg.com",
+      "tranco_rank": 1040
+    },
+    {
+      "domain": "twilio.com",
+      "tranco_rank": 1049
+    },
+    {
+      "domain": "themoviedb.org",
+      "tranco_rank": 1056
+    },
+    {
+      "domain": "tailscale.com",
+      "tranco_rank": 1065
+    },
+    {
+      "domain": "xing.com",
+      "tranco_rank": 1068
+    },
+    {
+      "domain": "kwai.com",
+      "tranco_rank": 1081
+    },
+    {
+      "domain": "mikrotik.com",
+      "tranco_rank": 1082
+    },
+    {
+      "domain": "synology.com",
+      "tranco_rank": 1084
+    },
+    {
+      "domain": "att.net",
+      "tranco_rank": 1088
+    },
+    {
+      "domain": "pandora.com",
+      "tranco_rank": 1093
+    }
+  ]
+}

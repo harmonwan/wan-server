@@ -1,10 +1,10 @@
 """采集上游规则源，生成自维护的 sing-box 规则集。
 
-目录结构：
-  - input/sources.json  采集源配置（一源多 URL 互为备用）
-  - scripts/本文件      采集 + 解析 + 归一化 + 黑名单过滤 + 输出
-  - output/Global_All.json   生成物（sing-box source format，代理域名白名单）
-  - output/geosite-cn.json   生成物（sing-box source format，国内域名）
+目录结构（脚本统一放仓库顶层 scripts/，数据在各子项目下）：
+  - scripts/本文件                采集 + 解析 + 归一化 + 黑名单过滤 + 输出
+  - singbox-rules/input/sources.json      采集源配置（一源多 URL 互为备用）
+  - singbox-rules/output/Global_All.json  生成物（代理域名白名单）
+  - singbox-rules/output/geosite-cn.srs   生成物（官方国内域名二进制规则集）
 
 设计要点：
   - Global：从 v2ray-rules-dat 一手清单采集（proxy-list/gfw），SukkaW 补充；
@@ -21,16 +21,19 @@ from collections import defaultdict
 
 import requests
 
-PROJECT_ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+PROJECT_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, PROJECT_ROOT)
 
 from logger import get_logger
 
-BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+# 脚本统一放在仓库顶层 scripts/，数据目录仍在各子项目下
+BASE_DIR = os.path.join(PROJECT_ROOT, "singbox-rules")
 INPUT_FILE = os.path.join(BASE_DIR, "input", "sources.json")
 OUTPUT_DIR = os.path.join(BASE_DIR, "output")
 OUTPUT_FILE = os.path.join(OUTPUT_DIR, "Global_All.json")
 GEOSITE_CN_FILE = os.path.join(OUTPUT_DIR, "geosite-cn.srs")
+DIRECT_INPUT_FILE = os.path.join(BASE_DIR, "input", "direct_domains.json")
+DIRECT_OUTPUT_FILE = os.path.join(OUTPUT_DIR, "Direct_All.json")
 
 HEADERS = {"User-Agent": "Mozilla/5.0 (compatible; wan-server-singbox-rules)"}
 TIMEOUT = 30
@@ -277,6 +280,28 @@ def load_sources(path: str = INPUT_FILE) -> dict:
         return json.load(f)
 
 
+def build_direct_rules(path: str = DIRECT_INPUT_FILE) -> dict:
+    """从人工维护的直连域名清单生成 sing-box source format 直连规则集。
+
+    输出与 Global_All.json 同构：domain 精确 + domain_suffix 子域两条规则，
+    供 singbox_builder 作为 format=source 的远程 rule_set 加载，
+    命中后强制 outbound=direct，优先级高于 Global 代理规则集。
+    """
+    with open(path, "r", encoding="utf-8") as f:
+        data = json.load(f)
+    domains = sorted(
+        item["domain"] for item in data["domains"]
+        if isinstance(item, dict) and item.get("domain")
+    )
+    out = {"version": 1, "rules": [
+        {"domain": domains},
+        {"domain_suffix": domains},
+    ]}
+    atomic_write(out, DIRECT_OUTPUT_FILE)
+    logger.info(f"直连规则集生成完成: {len(domains)} 个域名 -> {DIRECT_OUTPUT_FILE}")
+    return out
+
+
 def build_global_rules(sources: dict) -> dict:
     """聚合文本源为 Global 域名白名单，返回输出对象。"""
     include = defaultdict(set)
@@ -314,6 +339,9 @@ def main() -> None:
 
     # 2. 采集官方 geosite-cn.srs（binary 格式）
     collect_geosite_cn(sources)
+
+    # 3. 生成 A 级核心主站直连规则集
+    build_direct_rules()
 
 
 if __name__ == "__main__":

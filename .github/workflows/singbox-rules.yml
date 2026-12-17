@@ -28,7 +28,7 @@ jobs:
 
       - name: 执行 Global 规则集聚合
         run: |
-          python singbox-rules/scripts/build_rules.py
+          python scripts/build_rules.py
         env:
           PYTHONPATH: ${{ github.workspace }}
 
@@ -48,6 +48,15 @@ jobs:
               assert d in blob, f'缺少关键域名: {d}'
           print(f'Global_All.json 校验通过: {total} 条规则')
 
+          direct = 'singbox-rules/output/Direct_All.json'
+          dobj = json.load(open(direct, encoding='utf-8'))
+          assert dobj.get('version') == 1, 'Direct_All version 错误'
+          dfields = {k for r in dobj['rules'] for k in r}
+          assert 'domain' in dfields and 'domain_suffix' in dfields, '直连规则集字段缺失'
+          dcount = len(dobj['rules'][0]['domain'])
+          assert dcount > 100, f'直连域名数异常偏少: {dcount}'
+          print(f'Direct_All.json 校验通过: {dcount} 个直连域名')
+
           srs = 'singbox-rules/output/geosite-cn.srs'
           data = open(srs, 'rb').read()
           assert len(data) > 10000, f'geosite-cn.srs 异常偏小: {len(data)}'
@@ -60,6 +69,7 @@ jobs:
           git config --local user.email "github-actions[bot]@users.noreply.github.com"
           git config --local user.name "github-actions[bot]"
           git add -f singbox-rules/output/Global_All.json
+          git add -f singbox-rules/output/Direct_All.json
           git add -f singbox-rules/output/geosite-cn.srs
           if git diff --staged --quiet; then
             echo "没有更改，跳过提交"
