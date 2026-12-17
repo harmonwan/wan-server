@@ -1,0 +1,31 @@
+{
+  "request_timeout": 10,
+  "proxy_domains": [
+    "https://gh-proxy.org",
+    "https://v4.gh-proxy.org",
+    "https://v6.gh-proxy.org",
+    "https://cdn.gh-proxy.org"
+  ],
+  "tvbox": {
+    "source_url": "https://raw.githubusercontent.com/harmonwan/wan-server/refs/heads/main/tvbox-aggregator/output/config.json",
+    "use_proxy": true,
+    "output_dir": "tvbox",
+    "output_file": "config.json",
+    "schedule_time": "06:00"
+  },
+  "iptv": {
+    "source_url": "https://raw.githubusercontent.com/harmonwan/wan-server/refs/heads/main/iptv-aggregator/output/playlist.m3u",
+    "use_proxy": true,
+    "output_dir": "iptv",
+    "output_file": "playlist.m3u",
+    "schedule_time": "06:30"
+  },
+  "proxy": {
+    "proxy_url": "http://8.148.151.188:33666/s/514fea6693f5e4384a09c80a4e801392",
+    "proxy_ruleset": "https://cdn.jsdelivr.net/gh/harmonwan/wan-server@main/singbox-rules/output/Global_All.json",
+    "output_file": "singbox.json",
+    "output_dir": "proxy",
+    "schedule_time": "07:00",
+    "fixed_listen_port": 7890
+  }
+}
