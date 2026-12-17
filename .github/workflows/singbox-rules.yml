@@ -28,7 +28,7 @@ jobs:
 
       - name: 执行 Global 规则集聚合
         run: |
-          python scripts/build_rules.py
+          python singbox-rules/scripts/build_rules.py
         env:
           PYTHONPATH: ${{ github.workspace }}
 

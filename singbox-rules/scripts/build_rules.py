@@ -1,8 +1,8 @@
 """采集上游规则源，生成自维护的 sing-box 规则集。
 
-目录结构（脚本统一放仓库顶层 scripts/，数据在各子项目下）：
-  - scripts/本文件                采集 + 解析 + 归一化 + 黑名单过滤 + 输出
+目录结构：
   - singbox-rules/input/sources.json      采集源配置（一源多 URL 互为备用）
+  - singbox-rules/scripts/本文件          采集 + 解析 + 归一化 + 黑名单过滤 + 输出
   - singbox-rules/output/Global_All.json  生成物（代理域名白名单）
   - singbox-rules/output/geosite-cn.srs   生成物（官方国内域名二进制规则集）
 
@@ -21,13 +21,12 @@ from collections import defaultdict
 
 import requests
 
-PROJECT_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+PROJECT_ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 sys.path.insert(0, PROJECT_ROOT)
 
 from logger import get_logger
 
-# 脚本统一放在仓库顶层 scripts/，数据目录仍在各子项目下
-BASE_DIR = os.path.join(PROJECT_ROOT, "singbox-rules")
+BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 INPUT_FILE = os.path.join(BASE_DIR, "input", "sources.json")
 OUTPUT_DIR = os.path.join(BASE_DIR, "output")
 OUTPUT_FILE = os.path.join(OUTPUT_DIR, "Global_All.json")

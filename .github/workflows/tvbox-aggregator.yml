@@ -27,7 +27,7 @@ jobs:
 
       - name: 执行 TVBox 聚合
         run: |
-          python scripts/tvbox_aggregator.py
+          python tvbox-aggregator/scripts/tvbox_aggregator.py
         env:
           PYTHONPATH: ${{ github.workspace }}
 

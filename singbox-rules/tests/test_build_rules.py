@@ -8,7 +8,7 @@ import unittest
 
 RULES_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 PROJECT_ROOT = os.path.dirname(RULES_DIR)
-SCRIPTS_DIR = os.path.join(PROJECT_ROOT, "scripts")
+SCRIPTS_DIR = os.path.join(RULES_DIR, "scripts")
 sys.path.insert(0, SCRIPTS_DIR)
 
 from build_rules import (

@@ -102,9 +102,7 @@ IPTV_CONFIG = IPTVConfig.build()
 
 
 def get_project_root() -> str:
-    # 脚本统一放仓库顶层 scripts/，数据目录在 iptv-aggregator/ 下
-    repo_root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-    return os.path.join(repo_root, 'iptv-aggregator')
+    return os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
 
 def get_cache_path() -> str:
