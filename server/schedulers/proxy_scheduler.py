@@ -26,8 +26,10 @@ from logger import get_logger
 
 from server.utils.constants import (
     load_config, get_project_root,
+    GLOBAL_RULESET_FILE, DIRECT_RULESET_FILE, GEOSITE_CN_RULESET_FILE,
 )
 from server.utils.http_downloader import fetch_json
+from server.utils import github_accel
 from server.utils.node_probe import probe_nodes
 from server.utils.singbox_builder import (
     add_country_tags as singbox_add_country_tags,
@@ -73,9 +75,17 @@ def download_singbox(
     # 模块 B: 添加国家标签（独立、失败不影响主流程）
     singbox_add_country_tags(config)
 
+    # 模块 C-0: 规则集加速源（统一加速模块并发测速取最快，进程级缓存测一次三处共用）
+    # 三类源(jsDelivr/gh-proxy)平铺成池，取最快的一个；三个规则集 URL 都用它拼。
+    global_url = github_accel.ruleset_url(GLOBAL_RULESET_FILE)
+    direct_url = github_accel.ruleset_url(DIRECT_RULESET_FILE)
+    geosite_url = github_accel.ruleset_url(GEOSITE_CN_RULESET_FILE)
+    logger.info(f"GitHub 加速源: {github_accel.status()}")
+
     # 模块 C: 处理配置（标准化 + 规则）
     fixed_port = cfg_proxy.get('fixed_listen_port', 7890)
-    config = singbox_process(config, cfg_proxy['proxy_ruleset'], fixed_port=fixed_port)
+    config = singbox_process(config, global_url, direct_url, geosite_url,
+                             fixed_port=fixed_port)
 
     # 保存主配置（先写临时文件再原子替换，避免写一半留下损坏配置）
     os.makedirs(output_dir, exist_ok=True)

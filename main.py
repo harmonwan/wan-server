@@ -28,6 +28,17 @@ async def lifespan(app: FastAPI):
     from server.api.common import common_api
     common_api.set_app(app)
 
+    # GitHub 资源加速源预热：在启动 scheduler 线程前测一次，
+    # 三个 scheduler（规则集 / TVBox / IPTV）共享进程级缓存，运行期零重复测速。
+    from server.utils import github_accel
+    from server.utils.constants import load_config
+    try:
+        github_accel.warmup(load_config())
+        logger.info(f"GitHub 加速源已预热: {github_accel.status()}")
+    except Exception as e:
+        # 预热失败不阻塞启动：各 scheduler 首次使用时惰性重测
+        logger.warning(f"GitHub 加速源预热失败（将惰性重试）: {e}")
+
     # 启动调度器（每个 scheduler 独立线程）
     # schedule_time 由各 scheduler 内部从配置文件读取（scheduler.cfg['schedule_time']），
     # 此处不再传 kwargs，避免 run() 收到未知参数

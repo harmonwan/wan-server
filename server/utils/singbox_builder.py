@@ -19,7 +19,6 @@ from typing import Dict, List, Optional
 from .constants import (
     MAX_WORKERS,
     SPECIAL_DOMAIN_SUFFIXES, SPECIAL_EXACT_DOMAINS,
-    GEOSITE_CN_RULESET_URL, DIRECT_RULESET_URL,
 )
 from .dns_resolver import resolve
 from .geo_locator import get_ip_country, infer_from_server
@@ -243,15 +242,18 @@ def remove_geoip_cn(config: dict) -> dict:
     return config
 
 
-def replace_geosite_cn_url(config: dict) -> dict:
+def replace_geosite_cn_url(config: dict, geosite_url: str) -> dict:
     """
     把 geosite-cn 规则集的 URL 替换为自维护地址。
 
     订阅源自带的 geosite-cn.srs 指向第三方 IP（不可靠），改为由
     singbox-rules 每日从官方 SagerNet/sing-geosite 采集、
-    经 jsdelivr 分发的地址。仅替换 URL，其他字段（type/format/http_client）
+    经加速源分发的地址。仅替换 URL，其他字段（type/format/http_client）
     保持不变；若配置中不存在 geosite-cn 规则集则不做任何改动。
+
+    geosite_url: 加速模块拼好的完整 URL（含选中源）。
     """
+    target_url = geosite_url
     route = config.get('route')
     if not isinstance(route, dict):
         return config
@@ -263,8 +265,8 @@ def replace_geosite_cn_url(config: dict) -> dict:
             continue
         tag = rs.get('tag')
         tags = tag if isinstance(tag, list) else [tag]
-        if 'geosite-cn' in tags and rs.get('url') != GEOSITE_CN_RULESET_URL:
-            rs['url'] = GEOSITE_CN_RULESET_URL
+        if 'geosite-cn' in tags and rs.get('url') != target_url:
+            rs['url'] = target_url
     return config
 
 
@@ -300,13 +302,15 @@ def move_sniff_rules_to_front(config: dict) -> dict:
 # 路由规则
 # ============================================================
 
-def add_route_rules(config: dict, ruleset_url: str) -> dict:
+def add_route_rules(config: dict, global_url: str, direct_url: str) -> dict:
     """
     添加自定义路由规则（Direct 直连规则集 + Global 代理规则集 + 特殊域名）
 
     - Direct：A 级实测可直连域名，命中后强制 direct，优先级最高
     - Global：需走代理的域名，指向第一个 selector 出口
     geoip-cn / geosite-cn 规则集由订阅源自带，不在此定义
+
+    global_url / direct_url: 加速模块拼好的完整 URL（含选中源）。
     """
     route = config.get('route', {})
 
@@ -323,18 +327,34 @@ def add_route_rules(config: dict, ruleset_url: str) -> dict:
         return config
 
     # rule_set：Global（代理） + Direct（A 级实测可直连域名，强制直连）
+    # 已存在时也要刷新 URL——测速选中的源每天可能不同，不能只靠首次追加。
     route.setdefault('rule_set', [])
-    existing_tags = {rs.get("tag") for rs in route['rule_set']}
-    if "Global" not in existing_tags:
+
+    global_rs = None
+    direct_rs = None
+    for rs in route['rule_set']:
+        if not isinstance(rs, dict):
+            continue
+        if rs.get("tag") == "Global":
+            global_rs = rs
+        elif rs.get("tag") == "Direct":
+            direct_rs = rs
+
+    if global_rs is None:
         route['rule_set'].append({
             "type": "remote", "tag": "Global", "format": "source",
-            "url": ruleset_url,
+            "url": global_url,
         })
-    if "Direct" not in existing_tags:
+    else:
+        global_rs['url'] = global_url
+
+    if direct_rs is None:
         route['rule_set'].append({
             "type": "remote", "tag": "Direct", "format": "source",
-            "url": DIRECT_RULESET_URL,
+            "url": direct_url,
         })
+    else:
+        direct_rs['url'] = direct_url
 
     # route.rules
     route.setdefault('rules', [])
@@ -530,10 +550,12 @@ def fix_empty_direct_outbound(config: dict) -> dict:
 # 综合处理入口
 # ============================================================
 
-def process(config: dict, ruleset_url: str,
+def process(config: dict, global_url: str, direct_url: str, geosite_url: str,
             fixed_port: int = 7890) -> dict:
     """
     处理 sing-box 配置（标准化 + 添加规则 + DNS 修复）
+
+    global_url / direct_url / geosite_url: 加速模块拼好的三个规则集完整 URL
 
     执行顺序：
       1. 标准化 inbound 端口
@@ -554,8 +576,8 @@ def process(config: dict, ruleset_url: str,
     config = fix_tun_http_proxy_port(config, fixed_port=fixed_port)
     config = remove_certificate(config)
     config = remove_geoip_cn(config)
-    config = replace_geosite_cn_url(config)
-    config = add_route_rules(config, ruleset_url)
+    config = replace_geosite_cn_url(config, geosite_url)
+    config = add_route_rules(config, global_url, direct_url)
     config = fix_route_outbound_refs(config)
     config = fix_dns_server_detour(config)
     config = fix_rule_set_detour(config)

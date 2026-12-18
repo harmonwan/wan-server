@@ -43,20 +43,40 @@ PROBE_CONCURRENCY = 16           # 探测并发数上限
 # DNS 解析降级目标
 FALLBACK_DNS_SERVERS = ['8.8.8.8', '1.1.1.1', '223.5.5.5', '9.9.9.9']
 
-# 自维护规则集地址（由 singbox-rules 每日采集更新）
-# geosite-cn.srs 源自官方 SagerNet/sing-geosite，经 jsdelivr 分发（binary 格式）
-GEOSITE_CN_RULESET_URL = (
-    'https://cdn.jsdelivr.net/gh/harmonwan/wan-server@main/'
-    'singbox-rules/output/geosite-cn.srs'
-)
+# ============================================================
+# GitHub 资源加速源与规则集文件名
+# ============================================================
+# cdn.jsdelivr.net 主域名在国内 IPv6 下被 reset（connection reset by peer），
+# 故统一走 github_accel 模块：所有候选源并发测速取最快的一个，
+# 三类资源（规则集 / tvbox / iptv）共用同一个源。
+# 候选源统一放在 config.json 顶层 proxy_domains；这里是 config 未提供时的默认池。
+# 两类拼法由 github_accel 按域名特征自动识别，新增域名无需标注类型：
+#   jsDelivr 系 -> base/gh/owner/repo@ref/path
+#   gh-proxy 系 -> base/完整raw URL
+DEFAULT_PROXY_DOMAINS = [
+    # jsDelivr 系（拼 /gh/owner/repo@ref/path）
+    'https://cdn.jsdmirror.com',      # 国内镜像，最快 0.06~0.1s
+    'https://fastly.jsdelivr.net',    # jsDelivr 官方节点，稳定
+    'https://jsdelivr.b-cdn.net',     # CDN 节点，稳定
+    # gh-proxy 通用代理系（拼 base/完整raw URL，容器内 3/3 稳定实测）
+    'https://gh-proxy.org',
+    'https://v4.gh-proxy.org',
+    'https://v6.gh-proxy.org',
+    'https://cdn.gh-proxy.org',
+    'https://gh-proxy.com',             # 文章 2026-12 实测首选
+    'https://edgeone.gh-proxy.org',
+    'https://axisnow.gh-proxy.org',
+    'https://ghproxy.imciel.com',       # 文章实测四项全通过
+    'https://tvv.tw',                   # 文章实测四项全通过
+]
+# 已剔除（容器内 3 轮实测不稳/不可用）：gcore.jsdelivr.net(1/3)、
+# cdn.jsdelivr.net(0/3)、ghproxy.net(0/3，文章标失效)、
+# xsadwsd.kdns.fr(0/3)、github.ednovas.xyz(2/3)、fastgit.cc(1/3)。
 
-# A 级核心主站直连规则集（本地实测可直连的域名，由 singbox-rules 维护）
-# 与 Global 同为 source 格式，作为远程 rule_set 加载，命中后强制 outbound=direct，
-# 优先级高于 Global 代理规则集。
-DIRECT_RULESET_URL = (
-    'https://cdn.jsdelivr.net/gh/harmonwan/wan-server@main/'
-    'singbox-rules/output/Direct_All.json'
-)
+# 规则集文件名（拼 URL 由 github_accel.ruleset_url() 统一处理）
+GLOBAL_RULESET_FILE = 'Global_All.json'
+GEOSITE_CN_RULESET_FILE = 'geosite-cn.srs'
+DIRECT_RULESET_FILE = 'Direct_All.json'
 
 
 # ============================================================
