@@ -18,6 +18,7 @@ from typing import Dict, List, Optional
 
 from .constants import (
     MAX_WORKERS,
+    LOCAL_DIRECT_DOMAINS,
     SPECIAL_DOMAIN_SUFFIXES, SPECIAL_EXACT_DOMAINS,
 )
 from .dns_resolver import resolve
@@ -413,6 +414,74 @@ def add_route_rules(config: dict, global_url: str, direct_url: str) -> dict:
 
 
 # ============================================================
+# 自有服务域名强制直连（本机开着代理也要能访问）
+# ============================================================
+
+def add_local_direct_domains(config: dict) -> dict:
+    """
+    为 LOCAL_DIRECT_DOMAINS 里的域名插入两条最高优先级规则：
+
+    1) DNS：用真实 DNS 解析（跳过 fakeip），否则拿到假 IP 连不到本机；
+    2) 路由：domain_suffix → direct，必须排在 Global 之前，
+       否则会被甩到代理出口，境外节点访问不到本机 IPv6 服务。
+
+    两条规则都做幂等：已存在则跳过，不重复插入。
+    """
+    suffixes = [f".{d}" for d in LOCAL_DIRECT_DOMAINS]
+    if not suffixes:
+        return config
+
+    # --- 1) DNS 规则：真实 DNS 解析，插到最前（fakeip 之前）---
+    dns = config.get('dns')
+    if isinstance(dns, dict) and dns.get('servers'):
+        # 选一个真实 DNS：排除 fakeip、排除走代理(detour 到 selector)的境外 DNS
+        real_tag = None
+        selector_tags = {
+            ob.get('tag') for ob in config.get('outbounds', [])
+            if isinstance(ob, dict) and ob.get('type') == 'selector' and ob.get('tag')
+        }
+        for srv in dns.get('servers', []):
+            if not isinstance(srv, dict):
+                continue
+            if srv.get('type') == 'fakeip' or not srv.get('tag'):
+                continue
+            if srv.get('detour') in selector_tags:
+                continue
+            real_tag = srv.get('tag')
+            break
+        if real_tag:
+            dns_rules = dns.setdefault('rules', [])
+            has_dns = any(
+                isinstance(r, dict) and r.get('server') == real_tag
+                and any(x in r.get('domain_suffix', []) for x in suffixes)
+                for r in dns_rules
+            )
+            if not has_dns:
+                dns_rules.insert(0, {
+                    "domain_suffix": suffixes,
+                    "server": real_tag,
+                })
+
+    # --- 2) 路由规则：direct，插到最前（Global 之前）---
+    route = config.get('route', {})
+    rules = route.setdefault('rules', [])
+    has_route = any(
+        isinstance(r, dict) and r.get('outbound') == 'direct'
+        and any(x in r.get('domain_suffix', []) for x in suffixes)
+        for r in rules
+    )
+    if not has_route:
+        rules.insert(0, {
+            "domain_suffix": suffixes,
+            "outbound": "direct",
+        })
+
+    config['dns'] = dns
+    config['route'] = route
+    return config
+
+
+# ============================================================
 # DNS 修复
 # ============================================================
 
@@ -565,11 +634,13 @@ def process(config: dict, global_url: str, direct_url: str, geosite_url: str,
       5. 删除 geoip-cn 规则集及引用（final=direct 下冗余）
       6. 替换 geosite-cn 规则集 URL 为自维护地址
       7. 添加自定义路由规则（Direct 直连规则集置最前 + Global 代理 + 特殊域名）
-      8. 修复路由规则的 outbound 引用
-      9. 修复 DNS server 的 detour
-      10. 修复 rule_set 的 download_detour
-      11. 修复空 direct outbound（补充 domain_resolver）
-      12. 将 sniff 规则前置（须在最后，确保排在最前）
+      8. 自有服务域名强制直连（DNS 真实解析 + 路由 direct，须在 add_route_rules 之后
+         才能压过 Global）
+      9. 修复路由规则的 outbound 引用
+      10. 修复 DNS server 的 detour
+      11. 修复 rule_set 的 download_detour
+      12. 修复空 direct outbound（补充 domain_resolver）
+      13. 将 sniff 规则前置（须在最后，确保排在最前）
     """
     config = normalize_inbound_ports(config, fixed_port=fixed_port)
     config = ensure_proxy_inbound(config)
@@ -578,6 +649,7 @@ def process(config: dict, global_url: str, direct_url: str, geosite_url: str,
     config = remove_geoip_cn(config)
     config = replace_geosite_cn_url(config, geosite_url)
     config = add_route_rules(config, global_url, direct_url)
+    config = add_local_direct_domains(config)
     config = fix_route_outbound_refs(config)
     config = fix_dns_server_detour(config)
     config = fix_rule_set_detour(config)
