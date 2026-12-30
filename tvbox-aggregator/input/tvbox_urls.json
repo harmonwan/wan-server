@@ -1,16 +1,18 @@
 {
-  "饭太硬": [
-    "http://www.饭太硬.cc/tv",
-    "http://fty.xxooo.cf/tv",
-    "http://fty.888484.xyz/tv",
-	"https://qist.wyfc.qzz.io/fty.json",
-    "https://gh-proxy.org/https://raw.githubusercontent.com/qist/tvbox/refs/heads/master/fty.json",
-    "https://gh-proxy.org/https://raw.githubusercontent.com/qist/tvbox/refs/heads/master/0821.json"
-  ],
-  "王小二放牛娃": [
-    "http://tv.999888987.xyz"
-  ],
-  "欧哥": [
-    "https://xn--dkw0c.v.nxog.top/m/"
+  "single": {
+    "饭太硬": [
+      "http://www.饭太硬.cc/tv",
+      "http://fty.888484.xyz/tv",
+      "https://qist.wyfc.qzz.io/fty.json",
+      "https://gh-proxy.org/https://raw.githubusercontent.com/qist/tvbox/refs/heads/master/fty.json",
+      "https://gh-proxy.org/https://raw.githubusercontent.com/qist/tvbox/refs/heads/master/0821.json"
+    ],
+    "王小二放牛娃": [
+      "http://tv.999888987.xyz"
+    ]
+  },
+  "multi": [
+    "https://tvbox.souljian.cn/output/multi.json",
+    "https://raw.githubusercontent.com/jovian-zhibai/tvbox-sync-config/main/output/multi.json"
   ]
 }

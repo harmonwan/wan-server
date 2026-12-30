@@ -18,7 +18,6 @@ OUTPUT_FILE = os.path.join(OUTPUT_DIR, 'config.json')
 MULTI_OUTPUT_FILE = os.path.join(OUTPUT_DIR, 'tvbox_multi.json')
 INPUT_DIR = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'input')
 INPUT_FILE = os.path.join(INPUT_DIR, 'tvbox_urls.json')
-MULTI_INPUT_FILE = os.path.join(INPUT_DIR, 'tvbox_multi_urls.json')
 HEADERS = {"User-Agent": "okhttp/3.12.12", "Accept": "application/json"}
 JAR_HEADERS = {"User-Agent": "okhttp/3.12.12"}
 REPLACE_KEYWORDS = ['csp_DouDouGuard', 'csp_Douban', 'csp_DouDou', 'csp_DoubanGuard']
@@ -27,12 +26,19 @@ logger = get_logger('TVBOX')
 os.makedirs(OUTPUT_DIR, exist_ok=True)
 
 
-def load_sources(path: str = INPUT_FILE) -> dict:
-    if not os.path.exists(path):
-        logger.error(f"配置文件不存在: {path}")
-        return {}
-    with open(path, 'r', encoding='utf-8') as f:
-        return json.load(f)
+def load_sources(section: str = 'single') -> dict | list:
+    """读取 tvbox_urls.json；single 为分组->URL列表，multi 为 URL 列表。"""
+    if not os.path.exists(INPUT_FILE):
+        logger.error(f"配置文件不存在: {INPUT_FILE}")
+        return {} if section == 'single' else []
+    with open(INPUT_FILE, 'r', encoding='utf-8') as f:
+        config = json.load(f)
+    if not isinstance(config, dict):
+        return {} if section == 'single' else []
+    if 'single' in config or 'multi' in config:
+        return config.get(section, {} if section == 'single' else [])
+    # 兼容旧版扁平格式（顶层直接是分组->URL列表）
+    return config if section == 'single' else []
 
 
 def _extract_real_url(source_url: str) -> str:
@@ -208,18 +214,12 @@ def _validate_multi_data(data) -> dict | None:
 
 
 def aggregate_multi() -> bool:
-    """从 tvbox_multi_urls.json 按主备顺序拉取多仓订阅，原样保存到 tvbox_multi.json。"""
+    """从 tvbox_urls.json 的 multi 字段按主备顺序拉取多仓订阅，原样保存到 tvbox_multi.json。"""
     logger.info(f"开始更新多仓订阅，时间: {datetime.now().isoformat()}")
-    sources = load_sources(MULTI_INPUT_FILE)
-    multi_urls = [
-        url.strip()
-        for urls in sources.values()
-        if isinstance(urls, list)
-        for url in urls
-        if isinstance(url, str) and url.strip()
-    ]
+    sources = load_sources('multi')
+    multi_urls = [u.strip() for u in sources if isinstance(u, str) and u.strip()] if isinstance(sources, list) else []
     if not multi_urls:
-        logger.error(f"未读取到任何多仓地址: {MULTI_INPUT_FILE}")
+        logger.error(f"未读取到任何多仓地址: {INPUT_FILE} (multi)")
         return False
 
     for idx, url in enumerate(multi_urls):
