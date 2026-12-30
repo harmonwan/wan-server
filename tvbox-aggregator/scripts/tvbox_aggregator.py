@@ -15,7 +15,12 @@ from logger import get_logger
 
 OUTPUT_DIR = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'output')
 OUTPUT_FILE = os.path.join(OUTPUT_DIR, 'config.json')
+MULTI_OUTPUT_FILE = os.path.join(OUTPUT_DIR, 'tvbox_multi.json')
 INPUT_FILE = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'input', 'tvbox_urls.json')
+MULTI_SOURCE_URLS = [
+    'https://tvbox.souljian.cn/output/multi.json',
+    'https://raw.githubusercontent.com/jovian-zhibai/tvbox-sync-config/main/output/multi.json',
+]
 HEADERS = {"User-Agent": "okhttp/3.12.12", "Accept": "application/json"}
 JAR_HEADERS = {"User-Agent": "okhttp/3.12.12"}
 REPLACE_KEYWORDS = ['csp_DouDouGuard', 'csp_Douban', 'csp_DouDou', 'csp_DoubanGuard']
@@ -184,13 +189,63 @@ def _process_source(name: str, urls: list[str]) -> dict | None:
     return None
 
 
+def _validate_multi_data(data) -> dict | None:
+    """校验多仓订阅：顶层 urls 为非空数组，且至少有一条合法 http(s) 地址。"""
+    if not isinstance(data, dict):
+        return None
+    urls = data.get('urls')
+    if not isinstance(urls, list) or not urls:
+        return None
+    valid = [
+        item for item in urls
+        if isinstance(item, dict)
+        and isinstance(item.get('url'), str)
+        and item['url'].strip().startswith(('http://', 'https://'))
+    ]
+    if not valid:
+        return None
+    result = dict(data)
+    result['urls'] = valid
+    return result
+
+
+def aggregate_multi() -> bool:
+    """按主备顺序拉取多仓订阅，原样保存到 tvbox_multi.json。"""
+    logger.info(f"开始更新多仓订阅，时间: {datetime.now().isoformat()}")
+    for idx, url in enumerate(MULTI_SOURCE_URLS):
+        if idx > 0:
+            logger.info(f"等待 {FALLBACK_DELAY}s 后尝试备用多仓地址...")
+            time_mod.sleep(FALLBACK_DELAY)
+
+        logger.info(f"正在尝试多仓地址: {url}")
+        raw = _fetch_raw(url)
+        if raw is None:
+            logger.warning(f"多仓地址获取失败: {url}")
+            continue
+
+        data = _validate_multi_data(_parse_json(raw))
+        if data is None:
+            logger.warning(f"多仓内容校验失败（需要非空 urls 数组）: {url}")
+            continue
+
+        with open(MULTI_OUTPUT_FILE, 'w', encoding='utf-8') as f:
+            json.dump(data, f, ensure_ascii=False, indent=2)
+        logger.info(
+            f"多仓订阅更新完成，使用地址: {url}，输出: {MULTI_OUTPUT_FILE}"
+            f"（{len(data['urls'])} 个源）"
+        )
+        return True
+
+    logger.warning("多仓订阅所有地址均失败")
+    return False
+
+
 def aggregate():
     logger.info(f"开始更新配置，时间: {datetime.now().isoformat()}")
 
     sources = load_sources()
     if not sources:
         logger.error("未读取到任何源配置")
-        return
 
     source_names = list(sources.keys())
     for idx, name in enumerate(source_names):
@@ -203,9 +258,11 @@ def aggregate():
             with open(OUTPUT_FILE, 'w', encoding='utf-8') as f:
                 json.dump(data, f, ensure_ascii=False, indent=2)
             logger.info(f"配置更新完成，使用源: [{name}]，输出: {OUTPUT_FILE}")
-            return
+            break
+    else:
+        logger.warning("单仓所有源均失败")
 
-    logger.warning("所有源均失败")
+    aggregate_multi()
 
 
 if __name__ == "__main__":
