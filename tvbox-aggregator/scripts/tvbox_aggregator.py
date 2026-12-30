@@ -16,11 +16,9 @@ from logger import get_logger
 OUTPUT_DIR = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'output')
 OUTPUT_FILE = os.path.join(OUTPUT_DIR, 'config.json')
 MULTI_OUTPUT_FILE = os.path.join(OUTPUT_DIR, 'tvbox_multi.json')
-INPUT_FILE = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'input', 'tvbox_urls.json')
-MULTI_SOURCE_URLS = [
-    'https://tvbox.souljian.cn/output/multi.json',
-    'https://raw.githubusercontent.com/jovian-zhibai/tvbox-sync-config/main/output/multi.json',
-]
+INPUT_DIR = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'input')
+INPUT_FILE = os.path.join(INPUT_DIR, 'tvbox_urls.json')
+MULTI_INPUT_FILE = os.path.join(INPUT_DIR, 'tvbox_multi_urls.json')
 HEADERS = {"User-Agent": "okhttp/3.12.12", "Accept": "application/json"}
 JAR_HEADERS = {"User-Agent": "okhttp/3.12.12"}
 REPLACE_KEYWORDS = ['csp_DouDouGuard', 'csp_Douban', 'csp_DouDou', 'csp_DoubanGuard']
@@ -29,11 +27,11 @@ logger = get_logger('TVBOX')
 os.makedirs(OUTPUT_DIR, exist_ok=True)
 
 
-def load_sources() -> dict:
-    if not os.path.exists(INPUT_FILE):
-        logger.error(f"配置文件不存在: {INPUT_FILE}")
+def load_sources(path: str = INPUT_FILE) -> dict:
+    if not os.path.exists(path):
+        logger.error(f"配置文件不存在: {path}")
         return {}
-    with open(INPUT_FILE, 'r', encoding='utf-8') as f:
+    with open(path, 'r', encoding='utf-8') as f:
         return json.load(f)
 
 
@@ -210,14 +208,26 @@ def _validate_multi_data(data) -> dict | None:
 
 
 def aggregate_multi() -> bool:
-    """按主备顺序拉取多仓订阅，原样保存到 tvbox_multi.json。"""
+    """从 tvbox_multi_urls.json 按主备顺序拉取多仓订阅，原样保存到 tvbox_multi.json。"""
     logger.info(f"开始更新多仓订阅，时间: {datetime.now().isoformat()}")
-    for idx, url in enumerate(MULTI_SOURCE_URLS):
+    sources = load_sources(MULTI_INPUT_FILE)
+    multi_urls = [
+        url.strip()
+        for urls in sources.values()
+        if isinstance(urls, list)
+        for url in urls
+        if isinstance(url, str) and url.strip()
+    ]
+    if not multi_urls:
+        logger.error(f"未读取到任何多仓地址: {MULTI_INPUT_FILE}")
+        return False
+
+    for idx, url in enumerate(multi_urls):
         if idx > 0:
-            logger.info(f"等待 {FALLBACK_DELAY}s 后尝试备用多仓地址...")
+            logger.info(f"等待 {FALLBACK_DELAY}s 后尝试下一个多仓地址...")
             time_mod.sleep(FALLBACK_DELAY)
 
-        logger.info(f"正在尝试多仓地址: {url}")
+        logger.info(f"正在尝试多仓地址 ({idx + 1}/{len(multi_urls)}): {url}")
         raw = _fetch_raw(url)
         if raw is None:
             logger.warning(f"多仓地址获取失败: {url}")
