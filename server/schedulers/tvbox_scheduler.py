@@ -1,7 +1,7 @@
 """
 TVBox Scheduler - TVBox 订阅同步
 
-每天下载一次 TVBox 单仓配置（config.json）与多仓订阅（tvbox_multi.json），原样保存。
+每天下载一次 TVBox 单仓配置（config.json）与多仓订阅（config_multi.json），原样保存。
 """
 import os
 import json

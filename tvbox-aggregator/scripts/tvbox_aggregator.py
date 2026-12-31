@@ -15,7 +15,7 @@ from logger import get_logger
 
 OUTPUT_DIR = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'output')
 OUTPUT_FILE = os.path.join(OUTPUT_DIR, 'config.json')
-MULTI_OUTPUT_FILE = os.path.join(OUTPUT_DIR, 'tvbox_multi.json')
+MULTI_OUTPUT_FILE = os.path.join(OUTPUT_DIR, 'config_multi.json')
 INPUT_DIR = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'input')
 INPUT_FILE = os.path.join(INPUT_DIR, 'tvbox_urls.json')
 HEADERS = {"User-Agent": "okhttp/3.12.12", "Accept": "application/json"}
@@ -214,7 +214,7 @@ def _validate_multi_data(data) -> dict | None:
 
 
 def aggregate_multi() -> bool:
-    """从 tvbox_urls.json 的 multi 字段按主备顺序拉取多仓订阅，原样保存到 tvbox_multi.json。"""
+    """从 tvbox_urls.json 的 multi 字段按主备顺序拉取多仓订阅，原样保存到 config_multi.json。"""
     logger.info(f"开始更新多仓订阅，时间: {datetime.now().isoformat()}")
     sources = load_sources('multi')
     multi_urls = [u.strip() for u in sources if isinstance(u, str) and u.strip()] if isinstance(sources, list) else []

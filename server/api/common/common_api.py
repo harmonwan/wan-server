@@ -26,7 +26,7 @@ def _list_routes() -> list:
         return []
     routes = []
     for route in app.routes:
-        if isinstance(route, APIRoute) and route.path.startswith("/api/"):
+        if isinstance(route, APIRoute) and route.path.startswith(("/common/", "/tvbox/", "/iptv/", "/proxy/")):
             for method in (route.methods or []):
                 if method in ("GET", "POST", "PUT", "DELETE"):
                     routes.append({
