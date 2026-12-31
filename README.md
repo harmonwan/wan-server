@@ -8,7 +8,7 @@
 
 ### TVBox 订阅
 
-- **单仓配置** `config.json`：读取 `tvbox-aggregator/input/tvbox_urls.json` 的 `single` 段（分组 → 多个 URL 主备，失败间隔 3 秒切换）；支持兼容部分站点伪装的响应体；校验 `spider` jar 可达（HEAD/GET 探测），jar 不可达则换下一个 URL；清洗内容（剔除 `push_agent` 站点、重命名部分 `csp_*` 站点）。
+- **单仓配置** `config.json`：读取 `tvbox-aggregator/input/tvbox_urls.json` 的 `single` 段（分组 → 多个 URL 主备，失败间隔 3 秒切换）；支持解析部分站点伪装的响应体（伪装成图片的 base64 内容）；校验 `spider` jar 可达（HEAD/GET 探测），jar 不可达则换下一个 URL；清洗内容（剔除 `push_agent` 站点、重命名部分 `csp_*` 站点）。
 - **多仓订阅** `config_multi.json`：读取同一文件的 `multi` 数组（按顺序主备），校验顶层 `urls` 为非空数组且至少一条合法 `http(s)` 地址，原样保存。
 - 上游聚合由 GitHub Actions 每日运行 `tvbox-aggregator/scripts/tvbox_aggregator.py` 生成并提交；服务端调度器再从 GitHub 拉取到 `server/output/tvbox/`。
 
