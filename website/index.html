@@ -106,6 +106,18 @@
   .card-foot a{color:var(--accent);font-weight:550;display:inline-flex;align-items:center;gap:4px}
   .card-foot a:hover{text-decoration:underline}
 
+  /* Service portal */
+  .svc-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+  .svc{display:flex;flex-direction:column;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:22px;transition:border-color .2s,box-shadow .2s,transform .2s}
+  .svc:hover{border-color:var(--border-strong);box-shadow:var(--shadow);transform:translateY(-2px)}
+  .svc-top{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;margin-bottom:15px}
+  .svc h3{margin:0 0 3px;font-size:15.5px;font-weight:620;letter-spacing:-.015em}
+  .svc .dom{font-family:var(--mono);font-size:11px;color:var(--accent);margin-bottom:10px;word-break:break-all}
+  .svc p{margin:0 0 16px;font-size:13px;color:var(--ink-2);line-height:1.65;flex:1}
+  .svc .go{display:flex;align-items:center;justify-content:space-between;font-size:12px;color:var(--ink-3);padding-top:12px;border-top:1px solid var(--border)}
+  .svc .go .arrow{font-size:14px;color:var(--ink-3);transition:color .18s,transform .18s}
+  .svc:hover .go .arrow{color:var(--accent);transform:translate(2px,-2px)}
+
   .rules-strip{margin-top:18px;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:18px 22px;display:flex;align-items:center;justify-content:space-between;gap:20px;flex-wrap:wrap}
   .rules-strip .label{font-size:13px;font-weight:600;white-space:nowrap}
   .rules-strip .label span{font-weight:400;color:var(--ink-3);margin-left:8px;font-size:12px}
@@ -168,6 +180,7 @@
   @media (max-width:900px){
     .hero-grid{grid-template-columns:1fr;gap:40px}
     .hero{padding:60px 0 56px}
+    .svc-grid{grid-template-columns:repeat(2,1fr)}
     .bento{grid-template-columns:repeat(2,1fr)}
     .steps{grid-template-columns:repeat(2,1fr)}
     .step::after{display:none}
@@ -175,7 +188,7 @@
   @media (max-width:640px){
     .wrap{padding:0 18px}
     .nav-links{display:none}
-    .sub-grid,.bento,.steps,.timetable{grid-template-columns:1fr}
+    .sub-grid,.svc-grid,.bento,.steps,.timetable{grid-template-columns:1fr}
     .tt-row:nth-child(odd){border-right:none}
     .tt-row:nth-last-child(2){border-bottom:1px solid var(--border)}
     .sec-head{flex-direction:column;align-items:flex-start}
@@ -197,6 +210,7 @@
     </a>
     <nav class="nav-links">
       <a href="#subscribe">订阅入口</a>
+      <a href="#services">服务导航</a>
       <a href="#features">核心能力</a>
       <a href="#pipeline">更新机制</a>
       <a href="#api">API</a>
@@ -315,11 +329,66 @@
     </div>
   </section>
 
+  <section id="services">
+    <div class="wrap">
+      <div class="sec-head">
+        <div>
+          <div class="sec-num">02 / SERVICES</div>
+          <h2>更多公开服务</h2>
+          <p class="sec-desc">ethanwan.cn 域名下的其他自托管服务，点击卡片直接前往。</p>
+        </div>
+        <div class="sec-aside">4 个公开服务 · 点击直达</div>
+      </div>
+      <div class="svc-grid">
+        <a class="svc" href="https://music.ethanwan.cn/" target="_blank" rel="noopener">
+          <div class="svc-top">
+            <span class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg></span>
+            <span class="tag">音乐下载</span>
+          </div>
+          <h3>Wan Music</h3>
+          <div class="dom">music.ethanwan.cn</div>
+          <p>多平台音乐搜索与下载，覆盖网易云、QQ 音乐、酷狗、酷我，解析真实下载地址。</p>
+          <div class="go"><span>打开服务</span><span class="arrow" aria-hidden="true">↗</span></div>
+        </a>
+        <a class="svc" href="https://daoliyu.ethanwan.cn/" target="_blank" rel="noopener">
+          <div class="svc-top">
+            <span class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 18v-6a9 9 0 0 1 18 0v6"/><path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3zM3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z"/></svg></span>
+            <span class="tag">音乐库</span>
+          </div>
+          <h3>道理鱼音乐</h3>
+          <div class="dom">daoliyu.ethanwan.cn</div>
+          <p>自托管音乐库，支持曲库管理与在线播放，随手听自己收藏的歌。</p>
+          <div class="go"><span>打开服务</span><span class="arrow" aria-hidden="true">↗</span></div>
+        </a>
+        <a class="svc" href="https://files.ethanwan.cn/" target="_blank" rel="noopener">
+          <div class="svc-top">
+            <span class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg></span>
+            <span class="tag">文件</span>
+          </div>
+          <h3>文件库</h3>
+          <div class="dom">files.ethanwan.cn</div>
+          <p>在线浏览与下载影视、文件、照片、音乐四个资源目录，按目录直达。</p>
+          <div class="go"><span>打开服务</span><span class="arrow" aria-hidden="true">↗</span></div>
+        </a>
+        <a class="svc" href="https://nav.ethanwan.cn/" target="_blank" rel="noopener">
+          <div class="svc-top">
+            <span class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/></svg></span>
+            <span class="tag">导航</span>
+          </div>
+          <h3>导航页</h3>
+          <div class="dom">nav.ethanwan.cn</div>
+          <p>Van Nav 个人导航页，把常用站点和自托管入口收拢在一处。</p>
+          <div class="go"><span>打开服务</span><span class="arrow" aria-hidden="true">↗</span></div>
+        </a>
+      </div>
+    </div>
+  </section>
+
   <section id="features">
     <div class="wrap">
       <div class="sec-head">
         <div>
-          <div class="sec-num">02 / CAPABILITIES</div>
+          <div class="sec-num">03 / CAPABILITIES</div>
           <h2>不只是转发，而是先体检</h2>
           <p class="sec-desc">上游链接随时会失效。每一份输出都经过可用性校验与主备切换，把「打不开」挡在分发之前。</p>
         </div>
@@ -363,7 +432,7 @@
     <div class="wrap">
       <div class="sec-head">
         <div>
-          <div class="sec-num">03 / PIPELINE</div>
+          <div class="sec-num">04 / PIPELINE</div>
           <h2>从上游到订阅，四步完成</h2>
           <p class="sec-desc">配置与数据分离：聚合结果入库 GitHub，运行时按需同步，因此上游波动不会直接影响服务可用性。</p>
         </div>
@@ -389,7 +458,7 @@
     <div class="wrap">
       <div class="sec-head">
         <div>
-          <div class="sec-num">04 / API REFERENCE</div>
+          <div class="sec-num">05 / API REFERENCE</div>
           <h2>全部接口一览</h2>
           <p class="sec-desc">路由列表来自服务端的动态统计接口，新增端点会自动出现在这里。</p>
         </div>
@@ -412,7 +481,7 @@
     <div class="wrap">
       <div class="sec-head">
         <div>
-          <div class="sec-num">05 / FAQ</div>
+          <div class="sec-num">06 / FAQ</div>
           <h2>常见问题</h2>
         </div>
       </div>
