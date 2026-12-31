@@ -1,0 +1,582 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Wan Server · 自托管订阅与规则服务</title>
+<meta name="description" content="TVBox 单仓与多仓订阅、IPTV 直播清单、sing-box 规则与配置下发——一处托管，每日自动更新。">
+<style>
+  :root{
+    --bg:#fafaf8; --surface:#ffffff; --surface-soft:#f5f4f0;
+    --border:#e7e5df; --border-strong:#d4d0c7;
+    --ink:#191917; --ink-2:#5f5c55; --ink-3:#969188;
+    --accent:#2b4fd8; --accent-soft:#eef2ff; --accent-border:#cdd8ff;
+    --ok:#14804a; --ok-soft:#eaf8f0; --warn:#a76b15;
+    --radius:14px; --radius-sm:9px;
+    --shadow:0 1px 2px rgba(25,25,23,.03), 0 8px 24px rgba(25,25,23,.035);
+    --mono:ui-monospace,SFMono-Regular,"SF Mono",Menlo,Consolas,monospace;
+    --sans:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Helvetica Neue",sans-serif;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);-webkit-font-smoothing:antialiased;font-size:15px;line-height:1.65}
+  a{color:inherit;text-decoration:none}
+  button{font:inherit;cursor:pointer}
+  .wrap{max-width:1120px;margin:0 auto;padding:0 28px}
+  .progress{position:fixed;top:0;left:0;height:2px;background:var(--accent);width:0;z-index:100;transition:width .08s linear}
+
+  /* Header */
+  header{position:sticky;top:0;z-index:50;background:rgba(250,250,248,.86);backdrop-filter:blur(14px);border-bottom:1px solid transparent;transition:border-color .2s}
+  header.scrolled{border-color:var(--border)}
+  .nav{height:68px;display:flex;align-items:center;justify-content:space-between;gap:24px}
+  .brand{display:flex;align-items:center;gap:11px;font-weight:650;letter-spacing:-.02em;font-size:16px}
+  .brand-mark{width:30px;height:30px;border-radius:8px;background:var(--ink);display:grid;place-items:center;flex:none}
+  .brand-mark svg{width:17px;height:17px}
+  .brand small{font-weight:450;color:var(--ink-3);font-size:12px;margin-left:2px;letter-spacing:0}
+  .nav-links{display:flex;align-items:center;gap:28px;font-size:13.5px;color:var(--ink-2)}
+  .nav-links a:hover{color:var(--ink)}
+  .nav-cta{display:inline-flex;align-items:center;gap:6px;padding:7px 14px;border:1px solid var(--border-strong);border-radius:8px;background:var(--surface);font-size:13px;font-weight:550;transition:all .18s}
+  .nav-cta:hover{border-color:var(--ink);transform:translateY(-1px)}
+
+  /* Hero */
+  .hero{padding:86px 0 72px;position:relative;overflow:hidden}
+  .hero::before{content:"";position:absolute;inset:0;background-image:radial-gradient(circle at 1px 1px,rgba(25,25,23,.07) 1px,transparent 0);background-size:26px 26px;mask-image:linear-gradient(to bottom,rgba(0,0,0,.5),transparent 78%);pointer-events:none}
+  .hero-grid{position:relative;display:grid;grid-template-columns:1.18fr .82fr;gap:56px;align-items:center}
+  .eyebrow{display:inline-flex;align-items:center;gap:8px;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--accent);font-weight:600;margin-bottom:20px}
+  .eyebrow::before{content:"";width:18px;height:1px;background:var(--accent)}
+  h1{margin:0;font-size:clamp(36px,4.6vw,56px);line-height:1.14;letter-spacing:-.035em;font-weight:650}
+  h1 em{font-style:normal;color:var(--accent)}
+  .lead{margin:22px 0 30px;font-size:16.5px;line-height:1.8;color:var(--ink-2);max-width:540px}
+  .hero-actions{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:44px;padding:0 20px;border-radius:9px;font-size:14px;font-weight:560;border:1px solid transparent;transition:all .18s}
+  .btn-primary{background:var(--ink);color:#fff}
+  .btn-primary:hover{background:#30302c;transform:translateY(-1px);box-shadow:0 6px 18px rgba(25,25,23,.14)}
+  .btn-ghost{background:var(--surface);color:var(--ink);border-color:var(--border-strong)}
+  .btn-ghost:hover{border-color:var(--ink);transform:translateY(-1px)}
+  .btn svg{width:15px;height:15px}
+  .hero-meta{display:flex;gap:22px;margin-top:34px;padding-top:24px;border-top:1px solid var(--border);font-size:12.5px;color:var(--ink-3)}
+  .hero-meta strong{display:block;color:var(--ink);font-size:19px;font-weight:620;letter-spacing:-.02em;line-height:1.3}
+
+  /* Status card */
+  .status-card{background:var(--surface);border:1px solid var(--border);border-radius:18px;padding:26px;box-shadow:var(--shadow);position:relative;overflow:hidden}
+  .status-card::before{content:"";position:absolute;top:0;left:0;right:0;height:3px;background:linear-gradient(90deg,var(--accent),#7b95f5 60%,transparent)}
+  .status-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:22px}
+  .status-title{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-3);font-weight:600}
+  .live{display:inline-flex;align-items:center;gap:7px;font-size:12px;font-weight:600;color:var(--ok);background:var(--ok-soft);padding:4px 10px;border-radius:99px}
+  .live.offline{color:var(--ink-2);background:var(--surface-soft)}
+  .dot{width:7px;height:7px;border-radius:50%;background:currentColor;position:relative}
+  .live:not(.offline) .dot::after{content:"";position:absolute;inset:-3px;border-radius:50%;border:1px solid currentColor;opacity:.45;animation:pulse 2s ease-out infinite}
+  @keyframes pulse{0%{transform:scale(.8);opacity:.6}100%{transform:scale(2.1);opacity:0}}
+  .status-big{font-family:var(--mono);font-size:13px;color:var(--ink-3);margin-bottom:18px}
+  .status-big b{color:var(--ink);font-weight:600}
+  .status-rows{border-top:1px solid var(--border)}
+  .status-row{display:flex;justify-content:space-between;gap:12px;padding:11px 0;border-bottom:1px solid var(--border);font-size:13px}
+  .status-row span{color:var(--ink-3)}
+  .status-row b{font-weight:550;font-family:var(--mono);font-size:12.5px;text-align:right}
+  .status-foot{display:flex;justify-content:space-between;align-items:center;margin-top:16px;font-size:11.5px;color:var(--ink-3)}
+  .link-btn{background:none;border:none;color:var(--accent);font-size:12px;padding:2px 0;font-weight:550}
+  .link-btn:hover{text-decoration:underline}
+
+  /* Sections */
+  section{padding:76px 0;border-top:1px solid var(--border)}
+  .sec-head{display:flex;align-items:flex-end;justify-content:space-between;gap:24px;margin-bottom:36px}
+  .sec-num{font-family:var(--mono);font-size:11.5px;color:var(--accent);letter-spacing:.08em;margin-bottom:10px}
+  h2{margin:0;font-size:clamp(24px,3vw,32px);letter-spacing:-.028em;font-weight:640;line-height:1.25}
+  .sec-desc{margin:10px 0 0;color:var(--ink-2);font-size:14.5px;max-width:620px}
+  .sec-aside{font-size:12.5px;color:var(--ink-3);white-space:nowrap}
+
+  /* Subscription cards */
+  .sub-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:16px}
+  .card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:24px;transition:border-color .2s,box-shadow .2s,transform .2s}
+  .card:hover{border-color:var(--border-strong);box-shadow:var(--shadow);transform:translateY(-2px)}
+  .card-top{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:14px}
+  .icon{width:36px;height:36px;border-radius:9px;background:var(--accent-soft);color:var(--accent);display:grid;place-items:center;flex:none}
+  .icon svg{width:18px;height:18px}
+  .tag{font-size:11px;font-weight:600;letter-spacing:.03em;padding:3px 9px;border-radius:99px;background:var(--surface-soft);color:var(--ink-2);border:1px solid var(--border)}
+  .tag.primary{background:var(--accent-soft);color:var(--accent);border-color:var(--accent-border)}
+  .card h3{margin:0 0 6px;font-size:16.5px;font-weight:620;letter-spacing:-.015em}
+  .card p{margin:0 0 18px;color:var(--ink-2);font-size:13.5px;line-height:1.65}
+  .url-box{display:flex;align-items:center;gap:8px;background:var(--surface-soft);border:1px solid var(--border);border-radius:var(--radius-sm);padding:6px 6px 6px 12px;margin-bottom:14px}
+  .url-box code{font-family:var(--mono);font-size:12px;color:var(--ink-2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1}
+  .copy{flex:none;height:30px;padding:0 12px;border:1px solid var(--border-strong);border-radius:6px;background:var(--surface);font-size:12px;font-weight:560;display:inline-flex;align-items:center;gap:5px;transition:all .16s}
+  .copy:hover{border-color:var(--accent);color:var(--accent)}
+  .copy.done{border-color:var(--ok);color:var(--ok);background:var(--ok-soft)}
+  .copy svg{width:13px;height:13px}
+  .card-foot{display:flex;align-items:center;justify-content:space-between;font-size:12px;color:var(--ink-3)}
+  .card-foot a{color:var(--accent);font-weight:550;display:inline-flex;align-items:center;gap:4px}
+  .card-foot a:hover{text-decoration:underline}
+
+  .rules-strip{margin-top:18px;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:18px 22px;display:flex;align-items:center;justify-content:space-between;gap:20px;flex-wrap:wrap}
+  .rules-strip .label{font-size:13px;font-weight:600;white-space:nowrap}
+  .rules-strip .label span{font-weight:400;color:var(--ink-3);margin-left:8px;font-size:12px}
+  .rules-links{display:flex;gap:10px;flex-wrap:wrap}
+  .chip{font-family:var(--mono);font-size:11.5px;padding:5px 10px;border:1px solid var(--border);border-radius:6px;background:var(--surface-soft);color:var(--ink-2);display:inline-flex;align-items:center;gap:6px}
+  .chip:hover{border-color:var(--accent);color:var(--accent)}
+
+  /* Bento features */
+  .bento{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+  .feature{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:24px}
+  .feature .f-num{font-family:var(--mono);font-size:11px;color:var(--ink-3);letter-spacing:.06em}
+  .feature h3{margin:14px 0 8px;font-size:15.5px;font-weight:620;letter-spacing:-.01em}
+  .feature p{margin:0;color:var(--ink-2);font-size:13.5px;line-height:1.7}
+  .feature.accent{background:linear-gradient(135deg,#ffffff 0%,#f6f8ff 100%);border-color:var(--accent-border)}
+
+  /* Pipeline */
+  .steps{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:26px}
+  .step{position:relative;padding:20px;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius)}
+  .step:not(:last-child)::after{content:"→";position:absolute;right:-13px;top:50%;transform:translateY(-50%);color:var(--ink-3);font-size:15px;z-index:2;background:var(--bg);width:12px;text-align:center}
+  .step .s-idx{font-family:var(--mono);font-size:11px;color:var(--accent);font-weight:600}
+  .step h4{margin:9px 0 5px;font-size:14px;font-weight:620}
+  .step p{margin:0;font-size:12.5px;color:var(--ink-2);line-height:1.6}
+  .timetable{display:grid;grid-template-columns:repeat(2,1fr);gap:0;border:1px solid var(--border);border-radius:var(--radius);overflow:hidden;background:var(--surface)}
+  .tt-row{display:flex;align-items:center;justify-content:space-between;padding:13px 20px;border-bottom:1px solid var(--border);font-size:13px}
+  .tt-row:nth-child(odd){border-right:1px solid var(--border)}
+  .tt-row:nth-last-child(-n+2){border-bottom:none}
+  .tt-row span{color:var(--ink-2)}
+  .tt-row b{font-family:var(--mono);font-size:12px;font-weight:550;color:var(--ink)}
+
+  /* API table */
+  .api-table{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);overflow:hidden}
+  table{width:100%;border-collapse:collapse;font-size:13px}
+  th{text-align:left;font-size:11.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-3);font-weight:600;background:var(--surface-soft);padding:12px 20px;border-bottom:1px solid var(--border)}
+  td{padding:12px 20px;border-bottom:1px solid var(--border);color:var(--ink-2)}
+  tr:last-child td{border-bottom:none}
+  tr:hover td{background:#fcfcfa}
+  .method{font-family:var(--mono);font-size:11px;font-weight:650;color:var(--ok);background:var(--ok-soft);padding:2px 7px;border-radius:5px}
+  td.path{font-family:var(--mono);font-size:12.5px;color:var(--ink)}
+  .api-foot{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:14px;font-size:12.5px;color:var(--ink-3);flex-wrap:wrap}
+  .api-foot a{color:var(--accent);font-weight:550}
+
+  /* FAQ */
+  .faq{border:1px solid var(--border);border-radius:var(--radius);background:var(--surface);overflow:hidden}
+  details{border-bottom:1px solid var(--border)}
+  details:last-child{border-bottom:none}
+  summary{padding:17px 22px;font-size:14.5px;font-weight:560;cursor:pointer;list-style:none;display:flex;align-items:center;justify-content:space-between;gap:16px;transition:background .15s}
+  summary:hover{background:#fcfcfa}
+  summary::-webkit-details-marker{display:none}
+  summary::after{content:"+";font-family:var(--mono);font-size:18px;color:var(--ink-3);font-weight:400;flex:none}
+  details[open] summary::after{content:"−";color:var(--accent)}
+  .faq-body{padding:0 22px 18px;color:var(--ink-2);font-size:13.5px;line-height:1.8}
+  .faq-body code{font-family:var(--mono);font-size:12px;background:var(--surface-soft);padding:2px 5px;border-radius:4px;color:var(--ink)}
+
+  /* Footer */
+  footer{border-top:1px solid var(--border);padding:34px 0 44px;color:var(--ink-3);font-size:12.5px}
+  .foot-row{display:flex;align-items:center;justify-content:space-between;gap:20px;flex-wrap:wrap}
+  .foot-links{display:flex;gap:22px}
+  .foot-links a:hover{color:var(--ink)}
+
+  @media (max-width:900px){
+    .hero-grid{grid-template-columns:1fr;gap:40px}
+    .hero{padding:60px 0 56px}
+    .bento{grid-template-columns:repeat(2,1fr)}
+    .steps{grid-template-columns:repeat(2,1fr)}
+    .step::after{display:none}
+  }
+  @media (max-width:640px){
+    .wrap{padding:0 18px}
+    .nav-links{display:none}
+    .sub-grid,.bento,.steps,.timetable{grid-template-columns:1fr}
+    .tt-row:nth-child(odd){border-right:none}
+    .tt-row:nth-last-child(2){border-bottom:1px solid var(--border)}
+    .sec-head{flex-direction:column;align-items:flex-start}
+    th,td{padding:10px 12px}
+    .hero-meta{gap:16px;flex-wrap:wrap}
+  }
+</style>
+</head>
+<body>
+<div class="progress" id="progress"></div>
+
+<header id="header">
+  <div class="wrap nav">
+    <a class="brand" href="#top">
+      <span class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M4 12h10M4 17h13"/><circle cx="19" cy="17" r="2"/></svg>
+      </span>
+      Wan Server <small>订阅与规则服务</small>
+    </a>
+    <nav class="nav-links">
+      <a href="#subscribe">订阅入口</a>
+      <a href="#features">核心能力</a>
+      <a href="#pipeline">更新机制</a>
+      <a href="#api">API</a>
+      <a href="#faq">常见问题</a>
+    </nav>
+    <a class="nav-cta" href="https://github.com/harmonwan/wan-server" target="_blank" rel="noopener">GitHub ↗</a>
+  </div>
+</header>
+
+<main id="top">
+  <div class="hero">
+    <div class="wrap hero-grid">
+      <div>
+        <div class="eyebrow">Self-hosted · Auto-synced</div>
+        <h1>一条地址，<br>收拢你的 <em>订阅与规则</em></h1>
+        <p class="lead">TVBox 单仓与多仓、IPTV 直播清单、sing-box 规则与配置——由一台自托管服务定时抓取、体检与分发，打开链接即是最新结果。</p>
+        <div class="hero-actions">
+          <button class="btn btn-primary" data-copy="https://api.ethanwan.cn/api/tvbox/tvbox_multi.json">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+            复制 TVBox 多仓订阅
+          </button>
+          <a class="btn btn-ghost" href="#api">浏览全部接口</a>
+        </div>
+        <div class="hero-meta">
+          <div><strong>3 类</strong>订阅与规则服务</div>
+          <div><strong>每日</strong>自动同步与体检</div>
+          <div><strong>零依赖</strong>纯 HTTP GET 分发</div>
+        </div>
+      </div>
+
+      <aside class="status-card" aria-label="服务实时状态">
+        <div class="status-head">
+          <div class="status-title">Service Status</div>
+          <div class="live offline" id="liveBadge"><span class="dot"></span><span id="liveText">静态快照</span></div>
+        </div>
+        <div class="status-big">api<b>.ethanwan.cn</b></div>
+        <div class="status-rows">
+          <div class="status-row"><span>服务状态</span><b id="stStatus">healthy</b></div>
+          <div class="status-row"><span>可用接口</span><b id="stRoutes">10 个端点</b></div>
+          <div class="status-row"><span>最后同步</span><b id="stUpdated">2026-12-31 20:58:13</b></div>
+          <div class="status-row"><span>运行环境</span><b>production · Docker</b></div>
+        </div>
+        <div class="status-foot">
+          <span id="stHint">构建时快照 · 同源部署后自动切换实时</span>
+          <button class="link-btn" id="refreshStatus">重新检测 ↻</button>
+        </div>
+      </aside>
+    </div>
+  </div>
+
+  <section id="subscribe">
+    <div class="wrap">
+      <div class="sec-head">
+        <div>
+          <div class="sec-num">01 / ENDPOINTS</div>
+          <h2>订阅入口</h2>
+          <p class="sec-desc">复制到对应客户端即可使用。所有地址均为只读 GET，无需鉴权，随上游更新自动刷新。</p>
+        </div>
+        <div class="sec-aside">点击「复制」一键获取</div>
+      </div>
+
+      <div class="sub-grid">
+        <article class="card">
+          <div class="card-top">
+            <span class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M6 10h4M6 14h8M15 10h3"/></svg></span>
+            <span class="tag primary">TVBox 推荐</span>
+          </div>
+          <h3>TVBox 多仓订阅</h3>
+          <p>20 个经过健康筛选的订阅源打包为多仓列表，电视端可按需切换，失效源由上游自动下线。</p>
+          <div class="url-box"><code>https://api.ethanwan.cn/api/tvbox/tvbox_multi.json</code><button class="copy" data-copy="https://api.ethanwan.cn/api/tvbox/tvbox_multi.json">复制</button></div>
+          <div class="card-foot"><span>适合：Android TVBox / 盒子客户端</span><a href="https://api.ethanwan.cn/api/tvbox/tvbox_multi.json" target="_blank" rel="noopener">打开 ↗</a></div>
+        </article>
+
+        <article class="card">
+          <div class="card-top">
+            <span class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16M4 12h16M4 18h16"/><circle cx="8" cy="6" r="2" fill="currentColor"/><circle cx="15" cy="12" r="2" fill="currentColor"/><circle cx="10" cy="18" r="2" fill="currentColor"/></svg></span>
+            <span class="tag">单仓直出</span>
+          </div>
+          <h3>TVBox 单仓配置</h3>
+          <p>已校验 spider 插件可达性的站点配置，按分组主备切换，开箱即用、列表轻量。</p>
+          <div class="url-box"><code>https://api.ethanwan.cn/api/tvbox/config.json</code><button class="copy" data-copy="https://api.ethanwan.cn/api/tvbox/config.json">复制</button></div>
+          <div class="card-foot"><span>适合：只想直接导入一份配置</span><a href="https://api.ethanwan.cn/api/tvbox/config.json" target="_blank" rel="noopener">打开 ↗</a></div>
+        </article>
+
+        <article class="card">
+          <div class="card-top">
+            <span class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10h18M5 10v8a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-8M7 6l5-3 5 3"/><path d="M10 14h4"/></svg></span>
+            <span class="tag">直播</span>
+          </div>
+          <h3>IPTV 直播清单</h3>
+          <p>标准 M3U 格式的直播播放列表，定时聚合与可用性统计，可用于 TVBox、-pot、VLC 等播放器。</p>
+          <div class="url-box"><code>https://api.ethanwan.cn/api/iptv/playlist.m3u</code><button class="copy" data-copy="https://api.ethanwan.cn/api/iptv/playlist.m3u">复制</button></div>
+          <div class="card-foot"><span>格式：text/x-mpegURL</span><a href="https://api.ethanwan.cn/api/iptv/playlist.m3u" target="_blank" rel="noopener">打开 ↗</a></div>
+        </article>
+
+        <article class="card">
+          <div class="card-top">
+            <span class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg></span>
+            <span class="tag">网络</span>
+          </div>
+          <h3>sing-box 配置</h3>
+          <p>自动同步生成的 sing-box 客户端配置，内置直连优先规则集，减少国内可直连域名的无谓代理。</p>
+          <div class="url-box"><code>https://api.ethanwan.cn/api/proxy/singbox.json</code><button class="copy" data-copy="https://api.ethanwan.cn/api/proxy/singbox.json">复制</button></div>
+          <div class="card-foot"><span>适合：sing-box 客户端导入</span><a href="https://api.ethanwan.cn/api/proxy/singbox.json" target="_blank" rel="noopener">打开 ↗</a></div>
+        </article>
+      </div>
+
+      <div class="rules-strip">
+        <div class="label">独立规则集 <span>通过 jsDelivr CDN 分发，可直接填入 sing-box rule_set</span></div>
+        <div class="rules-links">
+          <a class="chip" href="https://cdn.jsdelivr.net/gh/harmonwan/wan-server@main/singbox-rules/output/Direct_All.json" target="_blank" rel="noopener">Direct_All.json ↗</a>
+          <a class="chip" href="https://cdn.jsdelivr.net/gh/harmonwan/wan-server@main/singbox-rules/output/Global_All.json" target="_blank" rel="noopener">Global_All.json ↗</a>
+          <a class="chip" href="https://cdn.jsdelivr.net/gh/harmonwan/wan-server@main/singbox-rules/output/geosite-cn.srs" target="_blank" rel="noopener">geosite-cn.srs ↗</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="features">
+    <div class="wrap">
+      <div class="sec-head">
+        <div>
+          <div class="sec-num">02 / CAPABILITIES</div>
+          <h2>不只是转发，而是先体检</h2>
+          <p class="sec-desc">上游链接随时会失效。每一份输出都经过可用性校验与主备切换，把「打不开」挡在分发之前。</p>
+        </div>
+      </div>
+      <div class="bento">
+        <div class="feature accent">
+          <div class="f-num">01 — FAILOVER</div>
+          <h3>逐源检测与主备切换</h3>
+          <p>TVBox 聚合会解析配置中的 <code>spider</code> 字段并实际探测 JAR 插件可达性，按分组顺序切换；多仓订阅同样配置主备地址，主站超时自动落到备用源，并用 <code>urls</code> 数组结构校验防止把错误页面写进产物。</p>
+        </div>
+        <div class="feature">
+          <div class="f-num">02 — SCHEDULE</div>
+          <h3>每日自动同步</h3>
+          <p>GitHub Actions 定时聚合提交，容器内调度器按时从仓库拉取并写入挂载目录，全程无需人工干预。</p>
+        </div>
+        <div class="feature">
+          <div class="f-num">03 — ACCELERATE</div>
+          <h3>GitHub 加速择优</h3>
+          <p>内置多个镜像候选，启动时并发测速选出最快节点并做进程级缓存，同步稳定且零重复开销。</p>
+        </div>
+        <div class="feature">
+          <div class="f-num">04 — DIRECT RULES</div>
+          <h3>直连优先规则</h3>
+          <p>经多轮跨时段实测筛出的可直连域名单独成集，在代理规则之前命中，避免绕过国内直连链路。</p>
+        </div>
+        <div class="feature">
+          <div class="f-num">05 — API</div>
+          <h3>精简只读接口</h3>
+          <p>统一 JSON 响应结构，提供健康检查、服务状态、动态路由统计与时间查询，附带 Swagger 交互文档。</p>
+        </div>
+        <div class="feature">
+          <div class="f-num">06 — DEPLOY</div>
+          <h3>单容器部署</h3>
+          <p>多架构 Docker 镜像托管于 GHCR，仅暴露必要端口，配置与产物通过 volume 挂载，升级只改一行版本号。</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="pipeline">
+    <div class="wrap">
+      <div class="sec-head">
+        <div>
+          <div class="sec-num">03 / PIPELINE</div>
+          <h2>从上游到订阅，四步完成</h2>
+          <p class="sec-desc">配置与数据分离：聚合结果入库 GitHub，运行时按需同步，因此上游波动不会直接影响服务可用性。</p>
+        </div>
+      </div>
+      <div class="steps">
+        <div class="step"><div class="s-idx">STEP 01</div><h4>抓取上游</h4><p>按配置读取单仓、多仓与直播源，支持伪装编码解码与重试。</p></div>
+        <div class="step"><div class="s-idx">STEP 02</div><h4>可用性体检</h4><p>校验 JSON 结构、站点数量与 spider JAR 可达性，失败自动切换下一源。</p></div>
+        <div class="step"><div class="s-idx">STEP 03</div><h4>产物入库</h4><p>GitHub Actions 将结果提交到 main 分支，并通过 CDN 分发规则集。</p></div>
+        <div class="step"><div class="s-idx">STEP 04</div><h4>容器同步</h4><p>调度器按时拉取最新产物写入挂载目录，订阅链接即时生效。</p></div>
+      </div>
+      <div class="timetable">
+        <div class="tt-row"><span>TVBox / 多仓聚合（GitHub Actions）</span><b>每日 00:00</b></div>
+        <div class="tt-row"><span>sing-box 规则集更新（GitHub Actions）</span><b>每日 01:00</b></div>
+        <div class="tt-row"><span>容器同步 TVBox 订阅</span><b>每日 06:00</b></div>
+        <div class="tt-row"><span>容器同步 IPTV 直播清单</span><b>每日 06:30</b></div>
+        <div class="tt-row"><span>容器同步 sing-box 配置</span><b>每日 07:00</b></div>
+        <div class="tt-row"><span>时区</span><b>Asia/Shanghai</b></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="api">
+    <div class="wrap">
+      <div class="sec-head">
+        <div>
+          <div class="sec-num">04 / API REFERENCE</div>
+          <h2>全部接口一览</h2>
+          <p class="sec-desc">路由列表来自服务端的动态统计接口，新增端点会自动出现在这里。</p>
+        </div>
+        <div class="sec-aside" id="apiCount">—</div>
+      </div>
+      <div class="api-table">
+        <table>
+          <thead><tr><th style="width:88px">Method</th><th style="width:320px">Path</th><th>说明</th></tr></thead>
+          <tbody id="apiBody"></tbody>
+        </table>
+      </div>
+      <div class="api-foot">
+        <span>统一响应格式：<code>{"code": 200, "msg": "...", "data": ...}</code></span>
+        <a href="https://api.ethanwan.cn/docs" target="_blank" rel="noopener">打开 Swagger 交互文档 ↗</a>
+      </div>
+    </div>
+  </section>
+
+  <section id="faq">
+    <div class="wrap">
+      <div class="sec-head">
+        <div>
+          <div class="sec-num">05 / FAQ</div>
+          <h2>常见问题</h2>
+        </div>
+      </div>
+      <div class="faq">
+        <details open>
+          <summary>单仓和多仓订阅该怎么选？</summary>
+          <div class="faq-body">想要一份配置直接导入、列表更轻量，用单仓 <code>config.json</code>；希望在电视端自由切换多个订阅源、并且自动剔除失效源，用多仓 <code>tvbox_multi.json</code>。两者各有用途，可以同时添加。</div>
+        </details>
+        <details>
+          <summary>订阅地址多久更新一次？需要手动刷新吗？</summary>
+          <div class="faq-body">上游聚合每天凌晨执行，服务每天 06:00 起依次同步。地址本身固定不变，客户端每次打开或手动刷新都会拿到最新内容，无需更换链接。</div>
+        </details>
+        <details>
+          <summary>为什么桌面端片源核验显示大量「失联」，电视上却能用？</summary>
+          <div class="faq-body">多仓里包含大量 <code>csp_</code> JAR 插件与远程 JS 脚本源，需要在 Android TVBox 环境中执行。macOS / Windows 桌面客户端通常只做静态解析，无法运行这些插件，因此会把它们误报为失联；判断源是否可用请以电视端为准。</div>
+        </details>
+        <details>
+          <summary>这些地址可以直接给家人或朋友使用吗？</summary>
+          <div class="faq-body">可以，所有订阅入口都是只读 GET、无需登录。若后续需要访问权限控制或独立域名，可在服务端加一层网关策略。</div>
+        </details>
+        <details>
+          <summary>项目源码在哪里？如何自行部署？</summary>
+          <div class="faq-body">源码在 <a href="https://github.com/harmonwan/wan-server" target="_blank" rel="noopener" style="color:var(--accent)">github.com/harmonwan/wan-server</a>，镜像发布在 <code>ghcr.io/harmonwan/wan-server</code>。准备 <code>input/</code> 与 <code>output/</code> 两个挂载目录，配置 <code>docker-compose.yml</code> 后启动即可。</div>
+        </details>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap foot-row">
+    <div>Wan Server · 自托管订阅与规则服务</div>
+    <div class="foot-links">
+      <a href="https://github.com/harmonwan/wan-server" target="_blank" rel="noopener">GitHub</a>
+      <a href="https://api.ethanwan.cn/docs" target="_blank" rel="noopener">API Docs</a>
+      <a href="#top">回到顶部 ↑</a>
+    </div>
+  </div>
+</footer>
+
+<script>
+(function(){
+  var BASE = 'https://api.ethanwan.cn';
+  var ROUTE_DESC = {
+    '/api/common/stats':'API 统计与动态路由列表',
+    '/api/common/health':'服务健康检查',
+    '/api/common/ping':'连通性与服务器时间',
+    '/api/common/status':'服务状态摘要',
+    '/api/common/time':'服务器当前时间',
+    '/api/iptv/playlist.m3u':'IPTV 直播清单（M3U）',
+    '/api/iptv/{file_name:path}':'IPTV 目录下其他文件',
+    '/api/tvbox/config.json':'TVBox 单仓配置',
+    '/api/tvbox/tvbox_multi.json':'TVBox 多仓订阅',
+    '/api/proxy/singbox.json':'sing-box 客户端配置'
+  };
+  var FALLBACK_ROUTES = Object.keys(ROUTE_DESC).map(function(p){return {path:p,method:'GET',description:ROUTE_DESC[p]};});
+
+  function renderRoutes(routes){
+    var body = document.getElementById('apiBody');
+    body.innerHTML = '';
+    routes.forEach(function(r){
+      var tr = document.createElement('tr');
+      var m = document.createElement('td');
+      var span = document.createElement('span'); span.className='method'; span.textContent=r.method||'GET';
+      m.appendChild(span);
+      var p = document.createElement('td'); p.className='path'; p.textContent=r.path;
+      var d = document.createElement('td'); d.textContent = r.description || ROUTE_DESC[r.path] || '—';
+      tr.appendChild(m); tr.appendChild(p); tr.appendChild(d);
+      body.appendChild(tr);
+    });
+    document.getElementById('apiCount').textContent = routes.length + ' 个端点';
+  }
+
+  function setStatus(ok, data, hint){
+    var badge = document.getElementById('liveBadge');
+    var text = document.getElementById('liveText');
+    badge.className = 'live' + (ok ? '' : ' offline');
+    text.textContent = ok ? '在线' : '静态快照';
+    if(ok){
+      document.getElementById('stStatus').textContent = (data && data.status) || 'healthy';
+      document.getElementById('stUpdated').textContent = (data && data.timestamp) || '—';
+    }
+    document.getElementById('stHint').textContent = hint;
+  }
+
+  function renderApiFromStats(stats){
+    if(!stats || !stats.data || !Array.isArray(stats.data.active_routes)) return false;
+    var routes = stats.data.active_routes.map(function(r){
+      return {path:r.path, method:r.method, description:ROUTE_DESC[r.path] || r.description || '—'};
+    });
+    renderRoutes(routes);
+    return true;
+  }
+
+  async function getJSON(url){
+    var ctl = new AbortController();
+    var timer = setTimeout(function(){ ctl.abort(); }, 4500);
+    try{
+      var res = await fetch(url, {signal:ctl.signal, cache:'no-store'});
+      if(!res.ok) throw new Error('HTTP '+res.status);
+      return await res.json();
+    } finally { clearTimeout(timer); }
+  }
+
+  var remoteBlocked = false;
+  async function loadStatus(force){
+    if(remoteBlocked && !force && location.origin !== BASE) return;
+    // 优先同源（官网部署在 api.ethanwan.cn 时无跨域问题），否则尝试远端直连
+    var urls = location.origin === BASE ? [BASE + '/api/common/status'] : ['/api/common/status', BASE + '/api/common/status'];
+    var status = null, used = '';
+    for(var i=0;i<urls.length;i++){
+      try{ status = await getJSON(urls[i]); used = urls[i]; break; }catch(e){}
+    }
+    if(status && status.code === 200){
+      remoteBlocked = false;
+      var stats = FALLBACK_ROUTES;
+      try{
+        var s = await getJSON(used.replace('/status','/stats'));
+        if(renderApiFromStats(s)) stats = s.data.active_routes;
+      }catch(e){ renderRoutes(FALLBACK_ROUTES); }
+      setStatus(true, status.data, '实时数据 · 每 60 秒刷新');
+      document.getElementById('stRoutes').textContent = stats.length + ' 个端点';
+    }else{
+      if(location.origin !== BASE) remoteBlocked = true;
+      renderRoutes(FALLBACK_ROUTES);
+      setStatus(false, null, '构建时快照 · 同源部署后自动切换实时');
+    }
+  }
+
+  async function copyText(text, btn){
+    var original = btn.innerHTML;
+    try{
+      if(navigator.clipboard && window.isSecureContext){ await navigator.clipboard.writeText(text); }
+      else{
+        var ta = document.createElement('textarea'); ta.value=text; ta.style.position='fixed'; ta.style.opacity='0';
+        document.body.appendChild(ta); ta.select(); document.execCommand('copy'); ta.remove();
+      }
+      btn.textContent = '已复制 ✓'; btn.classList.add('done');
+      setTimeout(function(){ btn.innerHTML = original; btn.classList.remove('done'); }, 1800);
+    }catch(e){
+      btn.textContent = '复制失败';
+      setTimeout(function(){ btn.innerHTML = original; }, 1800);
+    }
+  }
+
+  document.addEventListener('click', function(e){
+    var btn = e.target.closest('[data-copy]');
+    if(!btn) return;
+    copyText(btn.getAttribute('data-copy'), btn);
+  });
+  document.getElementById('refreshStatus').addEventListener('click', function(){ loadStatus(true); });
+
+  var header = document.getElementById('header'), progress = document.getElementById('progress');
+  function onScroll(){
+    var y = window.scrollY || document.documentElement.scrollTop;
+    header.classList.toggle('scrolled', y > 8);
+    var h = document.documentElement.scrollHeight - window.innerHeight;
+    progress.style.width = (h > 0 ? (y/h*100) : 0) + '%';
+  }
+  window.addEventListener('scroll', onScroll, {passive:true});
+  onScroll();
+  loadStatus();
+  setInterval(loadStatus, 60000);
+})();
+</script>
+</body>
+</html>

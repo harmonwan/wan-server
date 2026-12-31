@@ -1,8 +1,10 @@
 import importlib
+import os
 import threading
 from contextlib import asynccontextmanager
-from fastapi import FastAPI
-from fastapi.responses import RedirectResponse
+from fastapi import FastAPI, Request
+from fastapi.responses import FileResponse, RedirectResponse
+from fastapi.staticfiles import StaticFiles
 from logger import get_logger
 import uvicorn
 
@@ -52,13 +54,24 @@ async def lifespan(app: FastAPI):
     yield
 
 
+WEBSITE_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "website")
+WEBSITE_INDEX = os.path.join(WEBSITE_DIR, "index.html")
+
 app = FastAPI(title="Wan API Server", lifespan=lifespan)
 app.include_router(api_router)
 
 
-@app.get("/")
-async def root():
-    return RedirectResponse(url="/docs")
+@app.get("/", include_in_schema=False)
+async def root(request: Request):
+    # api 子域保持旧行为（跳转到 Swagger 文档）；主域名/本地预览返回官网
+    host = (request.headers.get("host") or "").split(":")[0].lower()
+    if host == "api.ethanwan.cn" or not os.path.isfile(WEBSITE_INDEX):
+        return RedirectResponse(url="/docs")
+    return FileResponse(WEBSITE_INDEX, media_type="text/html; charset=utf-8")
+
+
+if os.path.isdir(WEBSITE_DIR):
+    app.mount("/website-assets", StaticFiles(directory=WEBSITE_DIR), name="website-assets")
 
 
 @app.get("/health")
